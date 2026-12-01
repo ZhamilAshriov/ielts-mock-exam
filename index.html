@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>IELTS Computer-Delivered Examination</title>
   <link rel="icon" type="image/png" href="icon2.png">
   <link rel="apple-touch-icon" href="icon2.png">
@@ -12,7 +13,7 @@
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-    body { background-color: #f1f5f9; color: #0f172a; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    body { background-color: #f1f5f9; color: #0f172a; height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
     /* Top Shell */
     header { background: #0b1a30; color: #fff; padding: 10px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #dc2626; }
@@ -22,12 +23,12 @@
     .btn-action:hover { background: #b91c1c; }
 
     /* Screen Views */
-    .screen { display: none; flex: 1; flex-direction: column; height: calc(100vh - 54px); }
+    .screen { display: none; flex: 1; flex-direction: column; height: calc(100vh - 54px); height: calc(100dvh - 54px); }
     .screen.active { display: flex; }
 
     /* Cards */
-    .modal-container { display: flex; flex: 1; align-items: center; justify-content: center; }
-    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 36px; width: 480px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; }
+    .modal-container { display: flex; flex: 1; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 36px; width: 480px; max-width: 100%; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; }
     .card h1 { font-size: 22px; margin-bottom: 12px; color: #0b1a30; }
     .card p { font-size: 14px; color: #475569; margin-bottom: 24px; line-height: 1.5; }
     .input-group { text-align: left; margin-bottom: 16px; }
@@ -39,7 +40,7 @@
 
     /* Exam Workspaces */
     .exam-split { display: flex; flex: 1; padding: 12px; gap: 12px; overflow: hidden; }
-    .pane { flex: 1; background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 20px; overflow-y: auto; }
+    .pane { flex: 1; background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     textarea.exam-text { width: 100%; height: 100%; border: 1px solid #cbd5e1; border-radius: 4px; padding: 14px; font-size: 15px; line-height: 1.6; resize: none; outline: none; }
     .task-tab { padding: 8px 16px; border: 1px solid #cbd5e1; background: #e2e8f0; cursor: pointer; font-weight: bold; font-size: 13px; }
     .task-tab.active { background: #0b1a30; color: #fff; border-color: #0b1a30; }
@@ -51,6 +52,49 @@
     .q-block label { display: block; margin-bottom: 4px; font-size: 14px; cursor: pointer; }
     .q-row { margin-bottom: 10px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px; }
     .q-row select { padding: 4px 8px; border: 1px solid #94a3b8; border-radius: 4px; font-size: 14px; min-width: 110px; }
+
+    /* In-Page Section Confirm Modal (avoids native confirm() exiting fullscreen on macOS) */
+    #section-confirm-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 26, 48, 0.72);
+      z-index: 999998;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .confirm-box {
+      background: #fff;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 28px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+    .confirm-box h3 { font-size: 19px; color: #0b1a30; margin-bottom: 10px; }
+    .confirm-box p { font-size: 14px; color: #475569; margin-bottom: 20px; line-height: 1.5; }
+    .confirm-actions { display: flex; gap: 10px; justify-content: center; }
+    .btn-confirm-cancel {
+      padding: 10px 18px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 4px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-confirm-ok {
+      padding: 10px 18px;
+      border: none;
+      background: #D32F2F;
+      color: #fff;
+      border-radius: 4px;
+      font-weight: bold;
+      cursor: pointer;
+    }
 
     /* Footer */
     footer { background: #fff; border-top: 1px solid #cbd5e1; padding: 8px 24px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
@@ -131,6 +175,18 @@
       <p id="portal-closed-msg" style="font-size: 15px; color: #475569; line-height: 1.5; margin-bottom: 0;">
         The IELTS Mock Examination session is not open at this time. Please wait for your proctor to open access.
       </p>
+    </div>
+  </div>
+
+  <!-- Section Submission Confirmation Modal -->
+  <div id="section-confirm-modal">
+    <div class="confirm-box">
+      <h3>Submit Current Section?</h3>
+      <p>Are you sure you want to finish this section early? You cannot return to it once submitted.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn-confirm-cancel" onclick="closeSectionConfirm(false)">Cancel</button>
+        <button type="button" class="btn-confirm-ok" onclick="closeSectionConfirm(true)">Submit Section</button>
+      </div>
     </div>
   </div>
 
@@ -366,6 +422,27 @@
     const LISTENING_MINUTES = 34;
     let activeSessionId = null;
     let heartbeatInterval = null;
+    window.isTransitioningSection = false;
+
+    function isAppleTouchDevice() {
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua);
+      const isIPadOS = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+      return isIOS || isIPadOS;
+    }
+
+    function requestFullscreenImmediate() {
+      if (isAppleTouchDevice()) return;
+      const elem = document.documentElement;
+      try {
+        if (elem.requestFullscreen) {
+          const p = elem.requestFullscreen();
+          if (p && p.catch) p.catch(() => {});
+        } else if (elem.webkitRequestFullscreen) {
+          elem.webkitRequestFullscreen();
+        }
+      } catch (e) {}
+    }
 
     function showScreen(id) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -374,17 +451,22 @@
 
     // 3. Candidate Login & Student Variant Selection
     async function handleLogin() {
+      const name = document.getElementById("candidate-name").value.trim();
+      if (!name) {
+        alert("Please enter your full name to begin the exam.");
+        return;
+      }
+
+      // Trigger fullscreen synchronously while user-gesture token is active
+      window.isTransitioningSection = false;
+      requestFullscreenImmediate();
+
       const statusDoc = await db.collection("exam_meta").doc("portal_status").get();
       if (statusDoc.exists && statusDoc.data().isOpen === false) {
         alert("The exam portal is currently closed by the administrator.");
         return;
       }
 
-      const name = document.getElementById("candidate-name").value.trim();
-      if (!name) {
-        alert("Please enter your full name to begin the exam.");
-        return;
-      }
       candidate.fullName = name;
 
       const rIdx = Number(document.getElementById("reading-variant-select").value);
@@ -397,7 +479,7 @@
 
       document.getElementById("header-user").innerText = `Candidate: ${name}`;
       showScreen("screen-listening-splash");
-      // Register live session in Firestore so admin.html can monitor, reload, or block
+
       try {
         const sessionRef = await db.collection("active_sessions").add({
           fullName: name,
@@ -410,17 +492,18 @@
         });
         activeSessionId = sessionRef.id;
 
-        // Listen for instant Reload or Block commands from admin.html
         sessionRef.onSnapshot(doc => {
           if (!doc.exists) return;
           const cmd = doc.data().command;
           if (cmd === "reload") {
             if (heartbeatInterval) clearInterval(heartbeatInterval);
+            window.isTransitioningSection = true;
             sessionRef.delete().catch(() => {}).finally(() => {
               window.location.href = window.location.href;
             });
           } else if (cmd === "block") {
             if (heartbeatInterval) clearInterval(heartbeatInterval);
+            window.isTransitioningSection = true;
             const banUntil = Date.now() + (24 * 60 * 60 * 1000);
             localStorage.setItem("hs_ielts_ban_until", String(banUntil));
             localStorage.setItem("hs_ielts_warn_count", "3");
@@ -430,7 +513,6 @@
           }
         });
 
-        // Update heartbeat every 15 seconds & track current section
         heartbeatInterval = setInterval(() => {
           if (activeSessionId) {
             db.collection("active_sessions").doc(activeSessionId).update({
@@ -485,6 +567,34 @@
       });
     }
 
+    function switchListeningPart(partNum) {
+      if (typeof EXAM_DATA === "undefined" || !EXAM_DATA.listening) return;
+      saveListeningState();
+      currentListeningPart = partNum;
+      [1, 2, 3, 4].forEach(n => document.getElementById(`tab-l${n}`).classList.toggle("active", n === partNum));
+
+      const partObj = EXAM_DATA.listening.parts[partNum - 1];
+      document.getElementById("listening-workspace-pane").innerHTML = `<h3 style="margin-bottom:12px;">${partObj.title}</h3>${partObj.html}`;
+      document.getElementById("listening-footer-right").innerText = `Part ${partNum} Active (40 Questions total)`;
+      restoreListeningState();
+    }
+
+    function startListening() {
+      window.isTransitioningSection = false;
+      requestFullscreenImmediate();
+      currentSection = "listening";
+      document.getElementById("header-stage").innerText = "IELTS — Listening";
+      document.getElementById("header-timer-wrap").style.display = "flex";
+      showScreen("screen-listening-exam");
+      switchListeningPart(1);
+
+      runTimer(LISTENING_MINUTES * 60, () => {
+        window.isTransitioningSection = true;
+        saveListeningState();
+        showScreen("screen-reading-splash");
+      });
+    }
+
     // 5. Reading Section Logic
     function saveReadingState() {
       for (let q = 1; q <= 40; q++) {
@@ -520,6 +630,8 @@
     }
 
     function startReading() {
+      window.isTransitioningSection = false;
+      requestFullscreenImmediate();
       saveListeningState();
       currentSection = "reading";
       document.getElementById("header-stage").innerText = "IELTS — Reading";
@@ -528,6 +640,7 @@
       switchReadingPart(1);
 
       runTimer(60 * 60, () => {
+        window.isTransitioningSection = true;
         saveReadingState();
         showScreen("screen-writing-splash");
       });
@@ -562,6 +675,8 @@
     }
 
     function startWriting() {
+      window.isTransitioningSection = false;
+      requestFullscreenImmediate();
       currentSection = "writing";
       document.getElementById("header-stage").innerText = "IELTS — Writing";
       document.getElementById("header-timer-wrap").style.display = "flex";
@@ -613,17 +728,26 @@
     }
 
     function advanceSectionManually() {
-      if (confirm("Are you sure you want to finish this section early? You cannot return to it.")) {
-        clearInterval(timerInterval);
-        if (currentSection === "listening") {
-          saveListeningState();
-          showScreen("screen-reading-splash");
-        } else if (currentSection === "reading") {
-          saveReadingState();
-          showScreen("screen-writing-splash");
-        } else if (currentSection === "writing") {
-          completeAllExams();
-        }
+      window.isTransitioningSection = true;
+      document.getElementById("section-confirm-modal").style.display = "flex";
+    }
+
+    function closeSectionConfirm(confirmed) {
+      document.getElementById("section-confirm-modal").style.display = "none";
+      if (!confirmed) {
+        window.isTransitioningSection = false;
+        requestFullscreenImmediate();
+        return;
+      }
+      clearInterval(timerInterval);
+      if (currentSection === "listening") {
+        saveListeningState();
+        showScreen("screen-reading-splash");
+      } else if (currentSection === "reading") {
+        saveReadingState();
+        showScreen("screen-writing-splash");
+      } else if (currentSection === "writing") {
+        completeAllExams();
       }
     }
 
@@ -636,7 +760,12 @@
         const key = EXAM_DATA.listening.answers;
         for (let q = 1; q <= 40; q++) {
           if (q >= 11 && q <= 14) continue;
-          const userAns = (examData.listening[`q${q}`] || "").trim().toLowerCase().replace(/^[$£]\s*/, "");
+          const userAns = (examData.listening[`q${q}`] || "")
+            .trim()
+            .toLowerCase()
+            .replace(/^[$£]\s*/, "")
+            .replace(/[.,!?]+$/g, "")
+            .replace(/\s+/g, " ");
           if (userAns && key[q] && key[q].includes(userAns)) lisScore++;
         }
         [...new Set((examData.listening.multi_11_12 || []).map(v => v.toLowerCase()))].slice(0, 2).forEach(pick => {
@@ -650,7 +779,11 @@
       if (assignedReading && assignedReading.answers) {
         const rKey = assignedReading.answers;
         for (let q = 1; q <= 40; q++) {
-          const userAns = (examData.reading[`q${q}`] || "").trim().toLowerCase();
+          const userAns = (examData.reading[`q${q}`] || "")
+            .trim()
+            .toLowerCase()
+            .replace(/[.,!?]+$/g, "")
+            .replace(/\s+/g, " ");
           if (userAns && rKey[q] && rKey[q].includes(userAns)) rdScore++;
         }
       }
@@ -659,9 +792,13 @@
     }
 
     async function completeAllExams() {
+      window.isTransitioningSection = true;
       clearInterval(timerInterval);
       saveListeningState();
       saveReadingState();
+      if (currentSection === "writing") {
+        examData.writing[`task${currentWritingTask}`] = document.getElementById("writing-area").value;
+      }
       document.getElementById("header-timer-wrap").style.display = "none";
       document.getElementById("header-stage").innerText = "IELTS — Finished";
 
@@ -751,6 +888,7 @@
     }
 
     function leaveApp() {
+      window.isTransitioningSection = true;
       window.location.reload();
     }
   </script>
@@ -767,9 +905,12 @@
     let studentName = 'Неизвестный кандидат';
     let warningCount = parseInt(localStorage.getItem(STORAGE_WARN_KEY) || '0', 10);
 
+    const isAppleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
     const warningOverlay = document.createElement('div');
     warningOverlay.id = 'fullscreen-warning';
-    warningOverlay.style.cssText = 'display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(185, 28, 28, 0.99); color: #ffffff; z-index: 2147483647; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; font-family: sans-serif; box-sizing: border-box;';
+    warningOverlay.style.cssText = 'display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh; background: rgba(185, 28, 28, 0.99); color: #ffffff; z-index: 2147483647; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; font-family: sans-serif; box-sizing: border-box;';
     document.body.appendChild(warningOverlay);
 
     function showBanScreen(banUntilTimestamp) {
@@ -779,7 +920,7 @@
       });
 
       warningOverlay.innerHTML = `
-        <div style="font-size: 56px; margin-bottom: 12px;">⛔</div>
+        <div id="ban-secret-tap" style="font-size: 56px; margin-bottom: 12px; cursor: pointer; user-select: none;">⛔</div>
         <h1 style="font-size: 32px; margin-bottom: 12px; color: #fff;">ДОСТУП К ЭКЗАМЕНУ ЗАБЛОКИРОВАН НА 24 ЧАСА</h1>
         <p style="font-size: 18px; max-width: 600px; margin-bottom: 16px; color: #fff; line-height: 1.5;">
           Вы нарушили правила проведения экзамена 3 раза. Попытка аннулирована, проктор получил уведомление о блокировке.
@@ -789,6 +930,20 @@
         </div>
       `;
       warningOverlay.style.setProperty('display', 'flex', 'important');
+
+      // 5-tap secret unban on the ban icon for iPad/iPhone touchscreens
+      let taps = 0;
+      const tapEl = document.getElementById('ban-secret-tap');
+      if (tapEl) {
+        tapEl.addEventListener('click', function () {
+          taps++;
+          if (taps >= 5) {
+            localStorage.removeItem(STORAGE_BAN_KEY);
+            localStorage.removeItem(STORAGE_WARN_KEY);
+            window.location.reload();
+          }
+        });
+      }
     }
 
     function showWarningScreen(currentCount) {
@@ -805,8 +960,8 @@
       warningOverlay.style.setProperty('display', 'flex', 'important');
 
       document.getElementById('return-fullscreen-btn').addEventListener('click', function () {
-        enterFullscreen();
         warningOverlay.style.display = 'none';
+        enterFullscreen();
       });
     }
 
@@ -826,12 +981,14 @@
     if (checkExistingBan()) return;
 
     function enterFullscreen() {
+      if (isAppleTouch) return;
       const elem = document.documentElement;
       if (elem.requestFullscreen) elem.requestFullscreen().catch(() => {});
       else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
     }
 
     function isFullscreen() {
+      if (isAppleTouch) return true;
       return !!(document.fullscreenElement || document.webkitFullscreenElement);
     }
 
@@ -859,7 +1016,7 @@
     let lastTriggerTime = 0;
 
     function triggerViolation(reason) {
-      if (!examActive) return;
+      if (!examActive || window.isTransitioningSection) return;
       if (Date.now() - lastTriggerTime < 1500) return;
       lastTriggerTime = Date.now();
 
@@ -888,18 +1045,20 @@
         if (nameInput && nameInput.value.trim()) {
           studentName = nameInput.value.trim();
         }
+        window.isTransitioningSection = false;
         examActive = true;
         enterFullscreen();
       }
 
-      if (text.includes('submit') || text.includes('finish') || text.includes('сдать')) {
+      if (text.includes('finish') || text.includes('сдать') || (text.includes('submit') && typeof currentSection !== 'undefined' && currentSection === 'writing')) {
         examActive = false;
+        window.isTransitioningSection = true;
         warningOverlay.style.display = 'none';
       }
     });
 
     function handleFullscreenChange() {
-      if (!examActive) return;
+      if (!examActive || window.isTransitioningSection || isAppleTouch) return;
       if (!isFullscreen()) {
         triggerViolation('Вышел из полноэкранного режима (Esc/F11)');
       } else if (warningCount < MAX_WARNINGS) {
@@ -911,23 +1070,24 @@
     document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
 
     document.addEventListener('visibilitychange', function () {
-      if (examActive && document.hidden) {
+      if (examActive && !window.isTransitioningSection && document.hidden) {
         triggerViolation('Переключил вкладку или свернул окно');
       }
     });
 
-    // Press Ctrl + Shift + U to clear local ban & warnings (works on any keyboard layout)
+    // Press Ctrl/Cmd + Shift + U to clear local ban & warnings (works on Mac, Windows & any keyboard layout)
     document.addEventListener('keydown', function (e) {
-      if (e.ctrlKey && e.shiftKey && e.code === 'KeyU') {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyU') {
         localStorage.removeItem('hs_ielts_ban_until');
         localStorage.removeItem('hs_ielts_warn_count');
         alert('Local ban and warnings cleared.');
         window.location.reload();
       }
-      // Press Ctrl + Shift + R for quick proctor reload without triggering a violation
-      if (e.ctrlKey && e.shiftKey && e.code === 'KeyR') {
+      // Press Ctrl/Cmd + Shift + R for quick proctor reload without triggering a violation
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyR') {
         e.preventDefault();
         examActive = false;
+        window.isTransitioningSection = true;
         window.location.reload();
       }
     });
