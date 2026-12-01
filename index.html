@@ -243,18 +243,18 @@
     </div>
   </section>
 
-  <!-- SCREEN 2: Listening Splash -->
+  <!-- SCREEN 2: Listening Lobby (Waiting for Proctor) -->
   <section class="screen" id="screen-listening-splash">
     <div class="modal-container">
       <div class="card">
         <h1>Section 1: Listening</h1>
-        <p>The audio will be played through the room sound system. You will have <strong>34 minutes</strong> to complete all 40 questions across Parts 1–4, including transfer time.</p>
-        <button class="btn-card" onclick="startListening()">Start Listening</button>
+        <p>The audio will be played through the room sound system. You will have <strong>34 minutes</strong> for Parts 1–4.<br><br><strong>Please wait for your proctor to start Listening.</strong></p>
+        <div style="font-size: 13px; color: #0284c7; font-weight: bold;">Status: Waiting for proctor confirmation...</div>
       </div>
     </div>
   </section>
 
-  <!-- SCREEN 3: Listening Workspace (No Audio Player — Central Room Audio) -->
+  <!-- SCREEN 3: Listening Workspace -->
   <section class="screen" id="screen-listening-exam">
     <div style="padding: 10px 12px 0 12px; display: flex; gap: 8px; flex-wrap: wrap;">
       <button class="task-tab active" id="tab-l1" onclick="switchListeningPart(1)">Part 1 (Q1–10)</button>
@@ -273,13 +273,13 @@
     </footer>
   </section>
 
-  <!-- SCREEN 4: Reading Splash -->
+  <!-- SCREEN 4: Reading Lobby (Waiting for Proctor) -->
   <section class="screen" id="screen-reading-splash">
     <div class="modal-container">
       <div class="card">
         <h1>Section 2: Reading</h1>
-        <p>You have exactly <strong>60 minutes</strong> to complete all 3 reading passages (40 questions). There is no extra transfer time.</p>
-        <button class="btn-card" onclick="startReading()">Start Reading (60 Minutes)</button>
+        <p>You have <strong>60 minutes</strong> for all 3 reading passages (40 questions).<br><br><strong>Please wait for your proctor to start Reading.</strong></p>
+        <div style="font-size: 13px; color: #0284c7; font-weight: bold;">Status: Waiting for proctor confirmation...</div>
       </div>
     </div>
   </section>
@@ -305,13 +305,13 @@
     </footer>
   </section>
 
-  <!-- SCREEN 6: Writing Splash -->
+  <!-- SCREEN 6: Writing Lobby (Waiting for Proctor) -->
   <section class="screen" id="screen-writing-splash">
     <div class="modal-container">
       <div class="card">
         <h1>Section 3: Writing</h1>
-        <p>You have exactly <strong>60 minutes</strong> to complete Task 1 (150 words) and Task 2 (250 words).</p>
-        <button class="btn-card" onclick="startWriting()">Start Writing (60 Minutes)</button>
+        <p>You have <strong>60 minutes</strong> for Task 1 and Task 2.<br><br><strong>Please wait for your proctor to start Writing.</strong></p>
+        <div style="font-size: 13px; color: #0284c7; font-weight: bold;">Status: Waiting for proctor confirmation...</div>
       </div>
     </div>
   </section>
@@ -403,6 +403,34 @@
       }
     });
 
+    let hasStartedExam = false;
+    let lastProcessedLaunchId = 0;
+
+    db.collection("exam_meta").doc("section_control").onSnapshot(doc => {
+      if (!doc.exists || !hasStartedExam) return;
+      const data = doc.data();
+      const target = data.activeSection;
+      const launchId = data.launchId || 0;
+
+      if (launchId <= lastProcessedLaunchId) return;
+      lastProcessedLaunchId = launchId;
+
+      if (target === "listening" && currentSection === "") {
+        startListening();
+      } else if (target === "reading" && (currentSection === "" || currentSection === "listening")) {
+        if (currentSection === "listening") {
+          clearInterval(timerInterval);
+          saveListeningState();
+        }
+        startReading();
+      } else if (target === "writing" && (currentSection === "" || currentSection === "listening" || currentSection === "reading")) {
+        clearInterval(timerInterval);
+        if (currentSection === "listening") saveListeningState();
+        if (currentSection === "reading") saveReadingState();
+        startWriting();
+      }
+    });
+
     // 2. Exam State Variables
     let candidate = { fullName: "" };
     let assignedWriting = null;
@@ -457,7 +485,6 @@
         return;
       }
 
-      // Trigger fullscreen synchronously while user-gesture token is active
       window.isTransitioningSection = false;
       requestFullscreenImmediate();
 
@@ -477,6 +504,7 @@
         assignedWriting = EXAM_DATA.writingVariants[wIdx] || EXAM_DATA.writingVariants[0];
       }
 
+      hasStartedExam = true;
       document.getElementById("header-user").innerText = `Candidate: ${name}`;
       showScreen("screen-listening-splash");
 
@@ -582,6 +610,7 @@
     function startListening() {
       window.isTransitioningSection = false;
       requestFullscreenImmediate();
+      if (window.setProctorExamActive) window.setProctorExamActive(true);
       currentSection = "listening";
       document.getElementById("header-stage").innerText = "IELTS — Listening";
       document.getElementById("header-timer-wrap").style.display = "flex";
@@ -632,6 +661,7 @@
     function startReading() {
       window.isTransitioningSection = false;
       requestFullscreenImmediate();
+      if (window.setProctorExamActive) window.setProctorExamActive(true);
       saveListeningState();
       currentSection = "reading";
       document.getElementById("header-stage").innerText = "IELTS — Reading";
@@ -677,6 +707,7 @@
     function startWriting() {
       window.isTransitioningSection = false;
       requestFullscreenImmediate();
+      if (window.setProctorExamActive) window.setProctorExamActive(true);
       currentSection = "writing";
       document.getElementById("header-stage").innerText = "IELTS — Writing";
       document.getElementById("header-timer-wrap").style.display = "flex";
@@ -902,6 +933,9 @@
     const STORAGE_WARN_KEY = 'hs_ielts_warn_count';
 
     let examActive = false;
+    window.setProctorExamActive = function (val) {
+      examActive = Boolean(val);
+    };
     let studentName = 'Неизвестный кандидат';
     let warningCount = parseInt(localStorage.getItem(STORAGE_WARN_KEY) || '0', 10);
 
@@ -931,7 +965,6 @@
       `;
       warningOverlay.style.setProperty('display', 'flex', 'important');
 
-      // 5-tap secret unban on the ban icon for iPad/iPhone touchscreens
       let taps = 0;
       const tapEl = document.getElementById('ban-secret-tap');
       if (tapEl) {
@@ -1075,7 +1108,6 @@
       }
     });
 
-    // Press Ctrl/Cmd + Shift + U to clear local ban & warnings (works on Mac, Windows & any keyboard layout)
     document.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyU') {
         localStorage.removeItem('hs_ielts_ban_until');
@@ -1083,7 +1115,6 @@
         alert('Local ban and warnings cleared.');
         window.location.reload();
       }
-      // Press Ctrl/Cmd + Shift + R for quick proctor reload without triggering a violation
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyR') {
         e.preventDefault();
         examActive = false;
