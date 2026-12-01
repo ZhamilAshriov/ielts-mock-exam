@@ -447,23 +447,23 @@
     // 4. Listening Section Logic (Central Room Audio — No Player)
     function saveListeningState() {
       for (let q = 1; q <= 40; q++) {
-        if (q >= 27 && q <= 30) continue;
+        if (q >= 11 && q <= 14) continue;
         const textEl = document.getElementById(`lis_q${q}`);
         if (textEl) examData.listening[`q${q}`] = textEl.value.trim();
         const radioEl = document.querySelector(`input[name="lis_q${q}"]:checked`);
         if (radioEl) examData.listening[`q${q}`] = radioEl.value;
       }
-      if (document.getElementById("lis_q27_28_group")) {
-        const p27 = Array.from(document.querySelectorAll('input[name="lis_multi_27_28"]:checked')).map(cb => cb.value);
-        examData.listening.multi_27_28 = p27;
-        examData.listening.q27 = p27[0] || "";
-        examData.listening.q28 = p27[1] || "";
+      if (document.getElementById("lis_q11_12_group")) {
+        const p11 = Array.from(document.querySelectorAll('input[name="lis_multi_11_12"]:checked')).map(cb => cb.value);
+        examData.listening.multi_11_12 = p11;
+        examData.listening.q11 = p11[0] || "";
+        examData.listening.q12 = p11[1] || "";
       }
-      if (document.getElementById("lis_q29_30_group")) {
-        const p29 = Array.from(document.querySelectorAll('input[name="lis_multi_29_30"]:checked')).map(cb => cb.value);
-        examData.listening.multi_29_30 = p29;
-        examData.listening.q29 = p29[0] || "";
-        examData.listening.q30 = p29[1] || "";
+      if (document.getElementById("lis_q13_14_group")) {
+        const p13 = Array.from(document.querySelectorAll('input[name="lis_multi_13_14"]:checked')).map(cb => cb.value);
+        examData.listening.multi_13_14 = p13;
+        examData.listening.q13 = p13[0] || "";
+        examData.listening.q14 = p13[1] || "";
       }
     }
 
@@ -476,37 +476,12 @@
         const radioEl = document.querySelector(`input[name="lis_q${q}"][value="${val}"]`);
         if (radioEl) radioEl.checked = true;
       }
-      ["multi_27_28", "multi_29_30"].forEach(groupKey => {
+      ["multi_11_12", "multi_13_14"].forEach(groupKey => {
         if (Array.isArray(examData.listening[groupKey])) {
           document.querySelectorAll(`input[name="lis_${groupKey}"]`).forEach(cb => {
             cb.checked = examData.listening[groupKey].includes(cb.value);
           });
         }
-      });
-    }
-
-    function switchListeningPart(partNum) {
-      if (typeof EXAM_DATA === "undefined" || !EXAM_DATA.listening) return;
-      saveListeningState();
-      currentListeningPart = partNum;
-      [1, 2, 3, 4].forEach(n => document.getElementById(`tab-l${n}`).classList.toggle("active", n === partNum));
-
-      const partObj = EXAM_DATA.listening.parts[partNum - 1];
-      document.getElementById("listening-workspace-pane").innerHTML = `<h3 style="margin-bottom:12px;">${partObj.title}</h3>${partObj.html}`;
-      document.getElementById("listening-footer-right").innerText = `Part ${partNum} Active (40 Questions total)`;
-      restoreListeningState();
-    }
-
-    function startListening() {
-      currentSection = "listening";
-      document.getElementById("header-stage").innerText = "IELTS — Listening";
-      document.getElementById("header-timer-wrap").style.display = "flex";
-      showScreen("screen-listening-exam");
-      switchListeningPart(1);
-
-      runTimer(LISTENING_MINUTES * 60, () => {
-        saveListeningState();
-        showScreen("screen-reading-splash");
       });
     }
 
@@ -660,15 +635,15 @@
       if (typeof EXAM_DATA !== "undefined" && EXAM_DATA.listening && EXAM_DATA.listening.answers) {
         const key = EXAM_DATA.listening.answers;
         for (let q = 1; q <= 40; q++) {
-          if (q >= 27 && q <= 30) continue;
-          const userAns = (examData.listening[`q${q}`] || "").trim().toLowerCase().replace(/^£\s*/, "");
+          if (q >= 11 && q <= 14) continue;
+          const userAns = (examData.listening[`q${q}`] || "").trim().toLowerCase().replace(/^[$£]\s*/, "");
           if (userAns && key[q] && key[q].includes(userAns)) lisScore++;
         }
-        [...new Set((examData.listening.multi_27_28 || []).map(v => v.toLowerCase()))].slice(0, 2).forEach(pick => {
-          if (["b", "c"].includes(pick)) lisScore++;
+        [...new Set((examData.listening.multi_11_12 || []).map(v => v.toLowerCase()))].slice(0, 2).forEach(pick => {
+          if (["a", "e"].includes(pick)) lisScore++;
         });
-        [...new Set((examData.listening.multi_29_30 || []).map(v => v.toLowerCase()))].slice(0, 2).forEach(pick => {
-          if (["d", "e"].includes(pick)) lisScore++;
+        [...new Set((examData.listening.multi_13_14 || []).map(v => v.toLowerCase()))].slice(0, 2).forEach(pick => {
+          if (["b", "e"].includes(pick)) lisScore++;
         });
       }
 
