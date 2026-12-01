@@ -40,27 +40,28 @@ const EXAM_DATA = {
         html: `
           <p style="margin-bottom: 14px; color: #475569;">Complete the notes below. Write <strong>ONE WORD AND/OR A NUMBER</strong> for each answer.</p>
           <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:18px; line-height:2.2; font-size:15px;">
-            <h4 style="margin-bottom:8px; color:#0b1a30;">Hinchingbrooke Country Park</h4>
-            <div><strong>The park</strong></div>
-            <div>• Area: <strong>1</strong> <input type="text" id="lis_q1" class="inline-q"> hectares</div>
-            <div>• Habitats: wetland, grassland and woodland</div>
-            <div>• Wetland: lakes, ponds and a <strong>2</strong> <input type="text" id="lis_q2" class="inline-q"></div>
-            <div>• Wildlife includes birds, insects and animals</div>
+            <h4 style="margin-bottom:8px; color:#0b1a30;">Flanders Conference Hotel</h4>
+            <div><em>Example:</em> Customer Services Manager: <strong>Angela</strong></div>
+            <div style="margin-top:6px;"><strong>Date available</strong></div>
+            <div>• weekend beginning February 4th</div>
 
-            <div style="margin-top:10px;"><strong>Subjects studied in educational visits include</strong></div>
-            <div>• Science: Children look at <strong>3</strong> <input type="text" id="lis_q3" class="inline-q"> about plants, etc.</div>
-            <div>• Geography: includes learning to use a <strong>4</strong> <input type="text" id="lis_q4" class="inline-q"> and compass</div>
-            <div>• History: changes in land use</div>
-            <div>• Leisure and tourism: mostly concentrates on the park’s <strong>5</strong> <input type="text" id="lis_q5" class="inline-q"></div>
-            <div>• Music: Children make <strong>6</strong> <input type="text" id="lis_q6" class="inline-q"> with natural materials, and experiment with rhythm and speed.</div>
+            <div style="margin-top:10px;"><strong>Conference facilities</strong></div>
+            <div>• the <strong>1</strong> <input type="text" id="lis_q1" class="inline-q"> room for talks</div>
+            <div>• (projector and <strong>2</strong> <input type="text" id="lis_q2" class="inline-q"> available)</div>
+            <div>• area for coffee and an <strong>3</strong> <input type="text" id="lis_q3" class="inline-q"></div>
+            <div>• free <strong>4</strong> <input type="text" id="lis_q4" class="inline-q"> throughout</div>
+            <div>• a standard buffet lunch costs $ <strong>5</strong> <input type="text" id="lis_q5" class="inline-q"> per head</div>
 
-            <div style="margin-top:10px;"><strong>Benefits of outdoor educational visits</strong></div>
-            <div>• They give children a feeling of <strong>7</strong> <input type="text" id="lis_q7" class="inline-q"> that they may not have elsewhere.</div>
-            <div>• Children learn new <strong>8</strong> <input type="text" id="lis_q8" class="inline-q"> and gain self-confidence.</div>
+            <div style="margin-top:10px;"><strong>Accommodation</strong></div>
+            <div>• Rooms will cost $ <strong>6</strong> <input type="text" id="lis_q6" class="inline-q"> including breakfast.</div>
 
-            <div style="margin-top:10px;"><strong>Practical issues</strong></div>
-            <div>• Cost per child: £ <strong>9</strong> <input type="text" id="lis_q9" class="inline-q"></div>
-            <div>• Adults, such as <strong>10</strong> <input type="text" id="lis_q10" class="inline-q">, free</div>
+            <div style="margin-top:10px;"><strong>Other facilities</strong></div>
+            <div>• The hotel also has a spa and rooftop <strong>7</strong> <input type="text" id="lis_q7" class="inline-q"></div>
+            <div>• There's a free shuttle service to the <strong>8</strong> <input type="text" id="lis_q8" class="inline-q"></div>
+
+            <div style="margin-top:10px;"><strong>Location</strong></div>
+            <div>• Wilby Street (quite near the <strong>9</strong> <input type="text" id="lis_q9" class="inline-q"></div>
+            <div>• near to restaurants and many <strong>10</strong> <input type="text" id="lis_q10" class="inline-q"></div>
           </div>
         `
       },
@@ -68,61 +69,51 @@ const EXAM_DATA = {
         part: 2,
         title: "Part 2: Questions 11–20",
         html: `
-          <p style="margin-bottom:10px; font-weight:bold;">Questions 11–16: Choose the correct letter, A–I, for each volunteer activity.</p>
-          <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:12px; border-radius:4px; font-size:13px; margin-bottom:14px; line-height:1.7;">
-            <strong>A.</strong> providing entertainment &nbsp;|&nbsp;
-            <strong>B.</strong> providing publicity about a council service &nbsp;|&nbsp;
-            <strong>C.</strong> contacting local businesses<br>
-            <strong>D.</strong> giving advice to visitors &nbsp;|&nbsp;
-            <strong>E.</strong> collecting feedback on events &nbsp;|&nbsp;
-            <strong>F.</strong> selling tickets<br>
-            <strong>G.</strong> introducing guest speakers at an event &nbsp;|&nbsp;
-            <strong>H.</strong> encouraging cooperation between local organisations &nbsp;|&nbsp;
-            <strong>I.</strong> helping people find their seats
-          </div>
-          <div class="q-row"><strong>11.</strong> walking around the town centre
-            <select id="lis_q11"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option></select>
-          </div>
-          <div class="q-row"><strong>12.</strong> helping at concerts
-            <select id="lis_q12"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option></select>
-          </div>
-          <div class="q-row"><strong>13.</strong> getting involved with community groups
-            <select id="lis_q13"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option></select>
-          </div>
-          <div class="q-row"><strong>14.</strong> helping with a magazine
-            <select id="lis_q14"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option></select>
-          </div>
-          <div class="q-row"><strong>15.</strong> participating at lunches for retired people
-            <select id="lis_q15"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option></select>
-          </div>
-          <div class="q-row"><strong>16.</strong> helping with the website
-            <select id="lis_q16"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option></select>
+          <p style="margin-bottom:8px; font-weight:bold;">Questions 11–12: Choose TWO letters, A–E. Which TWO activities that volunteers do are mentioned?</p>
+          <div id="lis_q11_12_group" style="line-height:1.9; margin-bottom:14px;">
+            <label style="display:block;"><input type="checkbox" name="lis_multi_11_12" value="A"> A. decorating</label>
+            <label style="display:block;"><input type="checkbox" name="lis_multi_11_12" value="B"> B. cleaning</label>
+            <label style="display:block;"><input type="checkbox" name="lis_multi_11_12" value="C"> C. delivering meals</label>
+            <label style="display:block;"><input type="checkbox" name="lis_multi_11_12" value="D"> D. shopping</label>
+            <label style="display:block;"><input type="checkbox" name="lis_multi_11_12" value="E"> E. childcare</label>
           </div>
 
-          <p style="margin:18px 0 10px; font-weight:bold;">Questions 17–20: Choose the correct letter, A, B or C.</p>
-          <div class="q-block">
-            <p><strong>17.</strong> Which event requires the largest number of volunteers?</p>
-            <label><input type="radio" name="lis_q17" value="A"> A. the music festival</label>
-            <label><input type="radio" name="lis_q17" value="B"> B. the science festival</label>
-            <label><input type="radio" name="lis_q17" value="C"> C. the book festival</label>
+          <p style="margin-bottom:8px; font-weight:bold;">Questions 13–14: Choose TWO letters, A–E. Which TWO ways that volunteers can benefit from volunteering are mentioned?</p>
+          <div id="lis_q13_14_group" style="line-height:1.9; margin-bottom:16px;">
+            <label style="display:block;"><input type="checkbox" name="lis_multi_13_14" value="A"> A. learning how to be part of a team</label>
+            <label style="display:block;"><input type="checkbox" name="lis_multi_13_14" value="B"> B. having a sense of purpose</label>
+            <label style="display:block;"><input type="checkbox" name="lis_multi_13_14" value="C"> C. realising how lucky they are</label>
+            <label style="display:block;"><input type="checkbox" name="lis_multi_13_14" value="D"> D. improved ability at time management</label>
+            <label style="display:block;"><input type="checkbox" name="lis_multi_13_14" value="E"> E. boosting their employment prospects</label>
           </div>
-          <div class="q-block">
-            <p><strong>18.</strong> What is the most important requirement for volunteers at the festivals?</p>
-            <label><input type="radio" name="lis_q18" value="A"> A. interpersonal skills</label>
-            <label><input type="radio" name="lis_q18" value="B"> B. personal interest in the event</label>
-            <label><input type="radio" name="lis_q18" value="C"> C. flexibility</label>
+
+          <p style="margin:14px 0 10px; font-weight:bold;">Questions 15–20: What has each of the following volunteers helped someone to do? Choose SIX answers from the box and write the correct letter, A–G, next to Questions 15–20.</p>
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:12px; border-radius:4px; font-size:13px; margin-bottom:14px; line-height:1.7;">
+            <strong>A.</strong> overcome physical difficulties<br>
+            <strong>B.</strong> rediscover skills not used for a long time<br>
+            <strong>C.</strong> improve their communication skills<br>
+            <strong>D.</strong> solve problems independently<br>
+            <strong>E.</strong> escape isolation<br>
+            <strong>F.</strong> remember past times<br>
+            <strong>G.</strong> start a new hobby
           </div>
-          <div class="q-block">
-            <p><strong>19.</strong> New volunteers will start working in the week beginning</p>
-            <label><input type="radio" name="lis_q19" value="A"> A. 2 September</label>
-            <label><input type="radio" name="lis_q19" value="B"> B. 9 September</label>
-            <label><input type="radio" name="lis_q19" value="C"> C. 23 September</label>
+          <div class="q-row"><strong>15.</strong> Habib
+            <select id="lis_q15"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select>
           </div>
-          <div class="q-block">
-            <p><strong>20.</strong> What is the next annual event for volunteers?</p>
-            <label><input type="radio" name="lis_q20" value="A"> A. a boat trip</label>
-            <label><input type="radio" name="lis_q20" value="B"> B. a barbecue</label>
-            <label><input type="radio" name="lis_q20" value="C"> C. a party</label>
+          <div class="q-row"><strong>16.</strong> Consuela
+            <select id="lis_q16"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select>
+          </div>
+          <div class="q-row"><strong>17.</strong> Minh
+            <select id="lis_q17"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select>
+          </div>
+          <div class="q-row"><strong>18.</strong> Tanya
+            <select id="lis_q18"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select>
+          </div>
+          <div class="q-row"><strong>19.</strong> Alexei
+            <select id="lis_q19"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select>
+          </div>
+          <div class="q-row"><strong>20.</strong> Juba
+            <select id="lis_q20"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select>
           </div>
         `
       },
@@ -130,60 +121,37 @@ const EXAM_DATA = {
         part: 3,
         title: "Part 3: Questions 21–30",
         html: `
-          <p style="margin-bottom:10px; font-weight:bold;">Questions 21–26: Choose the correct letter, A, B, or C.</p>
-          <div class="q-block">
-            <p><strong>21.</strong> What was Jack’s attitude to nutritional food labels before this project?</p>
-            <label><input type="radio" name="lis_q21" value="A"> A. He didn’t read everything on them.</label>
-            <label><input type="radio" name="lis_q21" value="B"> B. He didn’t think they were important.</label>
-            <label><input type="radio" name="lis_q21" value="C"> C. He thought they were too complicated.</label>
-          </div>
-          <div class="q-block">
-            <p><strong>22.</strong> Alice says that before doing this project,</p>
-            <label><input type="radio" name="lis_q22" value="A"> A. she was unaware of what certain foods contained.</label>
-            <label><input type="radio" name="lis_q22" value="B"> B. she was too lazy to read food labels.</label>
-            <label><input type="radio" name="lis_q22" value="C"> C. she was only interested in the number of calories.</label>
-          </div>
-          <div class="q-block">
-            <p><strong>23.</strong> When discussing supermarket brands of pizza, Jack agrees with Alice that</p>
-            <label><input type="radio" name="lis_q23" value="A"> A. the list of ingredients is shocking.</label>
-            <label><input type="radio" name="lis_q23" value="B"> B. he will hesitate before buying pizza again.</label>
-            <label><input type="radio" name="lis_q23" value="C"> C. the nutritional label is misleading.</label>
-          </div>
-          <div class="q-block">
-            <p><strong>24.</strong> Jack prefers the daily value system to other labelling systems because it is</p>
-            <label><input type="radio" name="lis_q24" value="A"> A. more accessible.</label>
-            <label><input type="radio" name="lis_q24" value="B"> B. more logical.</label>
-            <label><input type="radio" name="lis_q24" value="C"> C. more comprehensive.</label>
-          </div>
-          <div class="q-block">
-            <p><strong>25.</strong> What surprised both students about one flavour of crisps?</p>
-            <label><input type="radio" name="lis_q25" value="A"> A. The percentage of artificial additives given was incorrect.</label>
-            <label><input type="radio" name="lis_q25" value="B"> B. The products did not contain any meat.</label>
-            <label><input type="radio" name="lis_q25" value="C"> C. The labels did not list all the ingredients.</label>
-          </div>
-          <div class="q-block">
-            <p><strong>26.</strong> What do the students think about research into the impact of nutritional food labelling?</p>
-            <label><input type="radio" name="lis_q26" value="A"> A. It did not produce clear results.</label>
-            <label><input type="radio" name="lis_q26" value="B"> B. It focused on the wrong people.</label>
-            <label><input type="radio" name="lis_q26" value="C"> C. It made unrealistic recommendations.</label>
+          <p style="margin-bottom: 14px; color: #475569;">Complete the notes below. Write <strong>ONE WORD AND/OR A NUMBER</strong> for each answer.</p>
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:18px; line-height:2.2; font-size:15px; margin-bottom:16px;">
+            <h4 style="margin-bottom:8px; color:#0b1a30;">Background on school marching band</h4>
+            <div>• It consists of around <strong>21</strong> <input type="text" id="lis_q21" class="inline-q"> students.</div>
+            <div>• It is due to play in a <strong>22</strong> <input type="text" id="lis_q22" class="inline-q"> band competition.</div>
+            <div>• It has been invited to play in the town’s <strong>23</strong> <input type="text" id="lis_q23" class="inline-q"></div>
+            <div>• They have listened to a talk by a <strong>24</strong> <input type="text" id="lis_q24" class="inline-q"></div>
+            <div>• Joe will discuss a <strong>25</strong> <input type="text" id="lis_q25" class="inline-q"> with the band.</div>
+            <div>• Joe hopes the band will attend a <strong>26</strong> <input type="text" id="lis_q26" class="inline-q"> next month.</div>
           </div>
 
-          <p style="margin:18px 0 10px; font-weight:bold;">Questions 27–28: Choose TWO letters, A–E. Which TWO things surprised the students about the traffic-light system for nutritional labels?</p>
-          <div id="lis_q27_28_group" style="line-height:1.9; margin-bottom:14px;">
-            <label style="display:block;"><input type="checkbox" name="lis_multi_27_28" value="A"> A. its widespread use</label>
-            <label style="display:block;"><input type="checkbox" name="lis_multi_27_28" value="B"> B. the fact that it is voluntary for supermarkets</label>
-            <label style="display:block;"><input type="checkbox" name="lis_multi_27_28" value="C"> C. how little research was done before its introduction</label>
-            <label style="display:block;"><input type="checkbox" name="lis_multi_27_28" value="D"> D. its unpopularity with food manufacturers</label>
-            <label style="display:block;"><input type="checkbox" name="lis_multi_27_28" value="E"> E. the way that certain colours are used</label>
+          <p style="margin:14px 0 10px; font-weight:bold;">Questions 27–30: What problem does Joe mention in connection with each of the following band members? Choose FOUR answers from the box and write the correct letter, A–F, next to Questions 27–30.</p>
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:12px; border-radius:4px; font-size:13px; margin-bottom:14px; line-height:1.7;">
+            <strong>A.</strong> makes a lot of mistakes in rehearsals<br>
+            <strong>B.</strong> keeps making unhelpful suggestions<br>
+            <strong>C.</strong> has difficulty with rhythm<br>
+            <strong>D.</strong> misses too many rehearsals<br>
+            <strong>E.</strong> has a health problem<br>
+            <strong>F.</strong> doesn't mix with other students
           </div>
-
-          <p style="margin:18px 0 10px; font-weight:bold;">Questions 29–30: Choose TWO letters, A–E. Which TWO things are true about the participants in the study on the traffic-light system?</p>
-          <div id="lis_q29_30_group" style="line-height:1.9;">
-            <label style="display:block;"><input type="checkbox" name="lis_multi_29_30" value="A"> A. They had low literacy levels.</label>
-            <label style="display:block;"><input type="checkbox" name="lis_multi_29_30" value="B"> B. They were regular consumers of packaged food.</label>
-            <label style="display:block;"><input type="checkbox" name="lis_multi_29_30" value="C"> C. They were selected randomly.</label>
-            <label style="display:block;"><input type="checkbox" name="lis_multi_29_30" value="D"> D. They were from all socio-economic groups.</label>
-            <label style="display:block;"><input type="checkbox" name="lis_multi_29_30" value="E"> E. They were interviewed face-to-face.</label>
+          <div class="q-row"><strong>27.</strong> flautist
+            <select id="lis_q27"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select>
+          </div>
+          <div class="q-row"><strong>28.</strong> trumpeter
+            <select id="lis_q28"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select>
+          </div>
+          <div class="q-row"><strong>29.</strong> trombonist
+            <select id="lis_q29"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select>
+          </div>
+          <div class="q-row"><strong>30.</strong> percussionist
+            <select id="lis_q30"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select>
           </div>
         `
       },
@@ -191,74 +159,81 @@ const EXAM_DATA = {
         part: 4,
         title: "Part 4: Questions 31–40",
         html: `
-          <p style="margin-bottom: 14px; color: #475569;">Complete the notes below. Write <strong>ONE WORD ONLY</strong> for each answer.</p>
+          <p style="margin-bottom: 14px; color: #475569;">Complete the notes below. Write <strong>ONE WORD AND/OR A NUMBER</strong> for each answer.</p>
           <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:18px; line-height:2.2; font-size:15px;">
-            <h4 style="margin-bottom:8px; color:#0b1a30;">The history of coffee</h4>
-            <div><strong>Coffee in the Arab world</strong></div>
-            <div>• There was small-scale trade in wild coffee from Ethiopia.</div>
-            <div>• 1522: Coffee was approved in the Ottoman court as a type of medicine.</div>
-            <div>• 1623: In Constantinople, the ruler ordered the <strong>31</strong> <input type="text" id="lis_q31" class="inline-q"> of every coffee house.</div>
+            <h4 style="margin-bottom:8px; color:#0b1a30;">Concerts in university arts festival</h4>
 
-            <div style="margin-top:10px;"><strong>Coffee arrives in Europe (17th century)</strong></div>
-            <div>• Coffee shops were compared to <strong>32</strong> <input type="text" id="lis_q32" class="inline-q">.</div>
-            <div>• They played an important part in social and <strong>33</strong> <input type="text" id="lis_q33" class="inline-q"> changes.</div>
+            <div><strong>Concert 1</strong></div>
+            <div>• Australian composer: Liza Lim</div>
+            <div>• studied piano and <strong>31</strong> <input type="text" id="lis_q31" class="inline-q"> before turning to composition</div>
+            <div>• performers and festivals around the world have given her a lot of commissions</div>
+            <div>• compositions show a great deal of <strong>32</strong> <input type="text" id="lis_q32" class="inline-q"> and are drawn from various cultural sources</div>
+            <div>• her music is very expressive and also <strong>33</strong> <input type="text" id="lis_q33" class="inline-q"></div>
+            <div>• festival will include her <strong>34</strong> <input type="text" id="lis_q34" class="inline-q"> called <em>The Oresteia</em></div>
+            <div>• Lim described the sounds in <em>The Oresteia</em> as <strong>35</strong> <input type="text" id="lis_q35" class="inline-q"></div>
+            <div>• British composers: Ralph Vaughan Williams, Frederick Delius</div>
 
-            <div style="margin-top:10px;"><strong>Coffee and European colonization</strong></div>
-            <div>• European powers established coffee plantations in their colonies.</div>
-            <div>• Types of coffee were often named according to the <strong>34</strong> <input type="text" id="lis_q34" class="inline-q"> they came from.</div>
-            <div>• In Brazil and the Caribbean, most cultivation depended on <strong>35</strong> <input type="text" id="lis_q35" class="inline-q">.</div>
-            <div>• In Java, coffee was used as a form of <strong>36</strong> <input type="text" id="lis_q36" class="inline-q">.</div>
-            <div>• Coffee became almost as important as <strong>37</strong> <input type="text" id="lis_q37" class="inline-q">.</div>
-            <div>• The move towards the consumption of <strong>38</strong> <input type="text" id="lis_q38" class="inline-q"> in Britain did not also take place in the USA.</div>
+            <div style="margin-top:10px;"><strong>Concert 2</strong></div>
+            <div>• British composers: Benjamin Britten, Judith Weir</div>
+            <div>• Australian composer: Ross Edwards</div>
+            <div>• festival will include <em>The Tower of Remoteness</em>, inspired by nature</div>
+            <div>• <em>The Tower of Remoteness</em> is performed by piano and <strong>36</strong> <input type="text" id="lis_q36" class="inline-q"></div>
+            <div>• compositions include music for children</div>
+            <div>• celebrates Australia’s cultural <strong>37</strong> <input type="text" id="lis_q37" class="inline-q"></div>
 
-            <div style="margin-top:10px;"><strong>Coffee in the 19th century</strong></div>
-            <div>• Prices dropped because of improvements in <strong>39</strong> <input type="text" id="lis_q39" class="inline-q">.</div>
-            <div>• Industrial workers found coffee helped them to work at <strong>40</strong> <input type="text" id="lis_q40" class="inline-q">.</div>
+            <div style="margin-top:10px;"><strong>Concert 3</strong></div>
+            <div>• Australian composer: Carl Vine</div>
+            <div>• played cornet then piano</div>
+            <div>• studied <strong>38</strong> <input type="text" id="lis_q38" class="inline-q"> before studying music</div>
+            <div>• worked in Sydney as a pianist and composer</div>
+            <div>• became well known as composer of music for <strong>39</strong> <input type="text" id="lis_q39" class="inline-q"></div>
+            <div>• festival will include his music for the 1996 <strong>40</strong> <input type="text" id="lis_q40" class="inline-q"></div>
+            <div>• British composers: Edward Elgar, Thomas Adès</div>
           </div>
         `
       }
     ],
     answers: {
-      1: ["69", "sixty-nine", "sixty nine"],
-      2: ["stream"],
-      3: ["data"],
-      4: ["map"],
-      5: ["visitors"],
-      6: ["sounds"],
-      7: ["freedom"],
-      8: ["skills"],
-      9: ["4.95"],
-      10: ["leaders"],
-      11: ["d"],
-      12: ["i"],
-      13: ["h"],
-      14: ["e"],
-      15: ["a"],
-      16: ["b"],
-      17: ["b"],
-      18: ["a"],
-      19: ["b"],
-      20: ["a"],
-      21: ["a"],
-      22: ["a"],
-      23: ["c"],
-      24: ["c"],
-      25: ["b"],
-      26: ["a"],
-      27: ["b", "c"],
-      28: ["b", "c"],
-      29: ["d", "e"],
-      30: ["d", "e"],
-      31: ["destruction"],
-      32: ["university", "universities"],
-      33: ["political"],
-      34: ["port", "ports"],
-      35: ["slaves", "slavery"],
-      36: ["taxation"],
-      37: ["sugar"],
-      38: ["tea"],
-      39: ["transportation"],
-      40: ["night"]
+      1: ["tesla"],
+      2: ["microphone"],
+      3: ["exhibition"],
+      4: ["wifi", "wi-fi"],
+      5: ["45", "forty-five", "forty five"],
+      6: ["135"],
+      7: ["pool"],
+      8: ["airport"],
+      9: ["sea"],
+      10: ["clubs"],
+      11: ["a", "e"],
+      12: ["a", "e"],
+      13: ["b", "e"],
+      14: ["b", "e"],
+      15: ["f"],
+      16: ["a"],
+      17: ["e"],
+      18: ["g"],
+      19: ["d"],
+      20: ["c"],
+      21: ["50", "fifty"],
+      22: ["regional"],
+      23: ["carnival"],
+      24: ["drummer"],
+      25: ["film"],
+      26: ["parade"],
+      27: ["d"],
+      28: ["b"],
+      29: ["e"],
+      30: ["f"],
+      31: ["violin"],
+      32: ["energy"],
+      33: ["complex"],
+      34: ["opera"],
+      35: ["disturbing"],
+      36: ["clarinet"],
+      37: ["diversity"],
+      38: ["physics"],
+      39: ["dance"],
+      40: ["olympics", "the olympics"]
     }
   },
 
