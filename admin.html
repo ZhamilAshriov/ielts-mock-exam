@@ -294,15 +294,6 @@
           <span id="portal-status-pill" class="status-pill status-open">Checking...</span>
         </div>
 
-        <!-- Admin Unban Reminder -->
-      <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px; color: #92400e;">
-        <div>
-          <strong>Proctor Unban Reminder:</strong> To unlock a banned student laptop, press <strong>Ctrl + Shift + U</strong> on their screen, or open DevTools Console (<strong>F12</strong>) and run:
-          <code id="unban-cmd" style="background: #fef3c7; border: 1px solid #fcd34d; padding: 3px 8px; border-radius: 4px; font-family: monospace; color: #78350f; margin-left: 4px;">localStorage.clear(); location.reload();</code>
-        </div>
-        <button type="button" onclick="navigator.clipboard.writeText('localStorage.clear(); location.reload();'); this.innerText='✓ Copied'; setTimeout(()=>this.innerText='Copy Command', 1500);" style="background: #f59e0b; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px;">Copy Command</button>
-      </div>
-
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; min-width: 260px;">
           <input type="text" id="closed-msg-input" placeholder="Message shown when portal is closed..."
             value="The IELTS Mock Examination session is not open at this time. Please wait for your proctor to open access."
@@ -313,6 +304,30 @@
           <button class="btn-switch-open" onclick="setPortalState(true)">Open Website</button>
           <button class="btn-switch-close" onclick="setPortalState(false)">Close Website</button>
         </div>
+      </div>
+
+      <!-- Synchronized Proctor Section Launch Bar -->
+      <div class="control-bar" style="border-left: 4px solid #0284c7;">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span style="font-weight: bold; font-size: 15px; color: #0b1a30;">Synchronized Section Launch:</span>
+          <span id="active-section-pill" class="status-pill" style="background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc;">Waiting Room</span>
+        </div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn-view" style="padding: 9px 14px; font-size: 13px;" onclick="setExamSection('waiting')">⏸ Hold / Lobby</button>
+          <button type="button" class="btn-switch-open" onclick="setExamSection('listening')">▶ Start Listening for All</button>
+          <button type="button" class="btn-switch-open" style="background: #0284c7;" onclick="setExamSection('reading')">▶ Start Reading for All</button>
+          <button type="button" class="btn-switch-open" style="background: #7c3aed;" onclick="setExamSection('writing')">▶ Start Writing for All</button>
+        </div>
+      </div>
+
+      <!-- Admin Unban Reminder -->
+      <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px; color: #92400e;">
+        <div>
+          <strong>Proctor Unban Reminder:</strong> To unlock a banned student device, press <strong>Ctrl/Cmd + Shift + U</strong> on their screen, or open DevTools Console (<strong>F12</strong>) and run:
+          <code id="unban-cmd" style="background: #fef3c7; border: 1px solid #fcd34d; padding: 3px 8px; border-radius: 4px; font-family: monospace; color: #78350f; margin-left: 4px;">localStorage.clear(); location.reload();</code>
+        </div>
+        <button type="button" onclick="navigator.clipboard.writeText('localStorage.clear(); location.reload();'); this.innerText='✓ Copied'; setTimeout(()=>this.innerText='Copy Command', 1500);" style="background: #f59e0b; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px;">Copy Command</button>
       </div>
 
       <!-- Active Candidates Live Panel -->
@@ -428,6 +443,7 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
     const statusRef = db.collection("exam_meta").doc("portal_status");
+    const sectionControlRef = db.collection("exam_meta").doc("section_control");
 
     let allDocs = [];
     const ADMIN_PIN = "1234"; // Change this PIN anytime
@@ -482,6 +498,7 @@
         document.getElementById("auth-gate").style.display = "none";
         document.getElementById("dashboard-view").style.display = "block";
         watchPortalStatus();
+        watchSectionControl();
         watchActiveCandidates();
         fetchSubmissions();
       } else {
@@ -520,6 +537,40 @@
       }
     }
 
+    // 3b. Synchronized Proctor Section Launch Controls
+    function watchSectionControl() {
+      sectionControlRef.onSnapshot(doc => {
+        const sec = doc.exists ? (doc.data().activeSection || "waiting") : "waiting";
+        const labels = {
+          waiting: "Waiting Room",
+          listening: "Listening Active",
+          reading: "Reading Active",
+          writing: "Writing Active"
+        };
+        document.getElementById("active-section-pill").innerText = labels[sec] || sec.toUpperCase();
+      });
+    }
+
+    async function setExamSection(targetSection) {
+      const names = {
+        waiting: "Hold / Waiting Room",
+        listening: "Listening (34 min)",
+        reading: "Reading (60 min)",
+        writing: "Writing (60 min)"
+      };
+      if (!confirm(`Launch "${names[targetSection] || targetSection}" for all connected candidates now?`)) return;
+
+      try {
+        await sectionControlRef.set({
+          activeSection: targetSection,
+          launchId: Date.now(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+      } catch (err) {
+        alert("Failed to update active section: " + err.message);
+      }
+    }
+
     // 4. Live Active Candidates Listener & Remote Reload / Block
     let activeUnsubscribe = null;
 
@@ -534,7 +585,7 @@
       activeUnsubscribe = db.collection("active_sessions").onSnapshot(snapshot => {
         const tbody = document.getElementById("active-candidates-body");
         const sessions = [];
-        const cutoff = Date.now() - (3 * 60 * 60 * 1000); // Hide stale sessions older than 3 hours
+        const cutoff = Date.now() - (3 * 60 * 60 * 1000);
 
         snapshot.forEach(doc => {
           const data = doc.data();
@@ -625,7 +676,7 @@
       }
 
       tbody.innerHTML = allDocs.map((item, idx) => {
-        const timeStr = item.submittedAt 
+        const timeStr = item.submittedAt
           ? new Date(item.submittedAt.seconds * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
           : "N/A";
 
@@ -817,3 +868,4 @@
   </script>
 </body>
 </html>
+```[cite: 3]
