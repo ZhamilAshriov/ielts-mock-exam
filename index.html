@@ -451,6 +451,7 @@
     let activeSessionId = null;
     let heartbeatInterval = null;
     window.isTransitioningSection = false;
+    window.sectionLaunchGraceUntil = 0;
 
     function isAppleTouchDevice() {
       const ua = navigator.userAgent || "";
@@ -609,6 +610,7 @@
 
     function startListening() {
       window.isTransitioningSection = false;
+      window.sectionLaunchGraceUntil = Date.now() + 2500;
       requestFullscreenImmediate();
       if (window.setProctorExamActive) window.setProctorExamActive(true);
       currentSection = "listening";
@@ -660,6 +662,7 @@
 
     function startReading() {
       window.isTransitioningSection = false;
+      window.sectionLaunchGraceUntil = Date.now() + 2500;
       requestFullscreenImmediate();
       if (window.setProctorExamActive) window.setProctorExamActive(true);
       saveListeningState();
@@ -706,6 +709,7 @@
 
     function startWriting() {
       window.isTransitioningSection = false;
+      window.sectionLaunchGraceUntil = Date.now() + 2500;
       requestFullscreenImmediate();
       if (window.setProctorExamActive) window.setProctorExamActive(true);
       currentSection = "writing";
@@ -1049,7 +1053,7 @@
     let lastTriggerTime = 0;
 
     function triggerViolation(reason) {
-      if (!examActive || window.isTransitioningSection) return;
+      if (!examActive || window.isTransitioningSection || Date.now() < (window.sectionLaunchGraceUntil || 0)) return;
       if (Date.now() - lastTriggerTime < 1500) return;
       lastTriggerTime = Date.now();
 
@@ -1091,7 +1095,7 @@
     });
 
     function handleFullscreenChange() {
-      if (!examActive || window.isTransitioningSection || isAppleTouch) return;
+      if (!examActive || window.isTransitioningSection || Date.now() < (window.sectionLaunchGraceUntil || 0) || isAppleTouch) return;
       if (!isFullscreen()) {
         triggerViolation('Вышел из полноэкранного режима (Esc/F11)');
       } else if (warningCount < MAX_WARNINGS) {
@@ -1103,7 +1107,7 @@
     document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
 
     document.addEventListener('visibilitychange', function () {
-      if (examActive && !window.isTransitioningSection && document.hidden) {
+      if (examActive && !window.isTransitioningSection && Date.now() >= (window.sectionLaunchGraceUntil || 0) && document.hidden) {
         triggerViolation('Переключил вкладку или свернул окно');
       }
     });
