@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IELTS Admin — Live Candidates &amp; Audio</title>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <link rel="stylesheet" href="admin-common.css">
+</head>
+<body>
+  <header>
+    <div class="header-title">IELTS Examiner — Live &amp; Audio</div>
+    <nav class="nav-links">
+      <a class="nav-link" href="admin.html">Controls</a>
+      <a class="nav-link active" href="admin-live.html">Live &amp; Audio</a>
+      <a class="nav-link" href="admin-results.html">Results</a>
+    </nav>
+    <div>Active: <span class="badge-count" style="background:#16a34a;" id="active-badge">0</span></div>
+  </header>
+
+  <main>
+    <div id="auth-gate">
+      <h3>Teacher Verification</h3>
+      <input type="password" id="admin-pin" class="pin-input" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') verifyPin(startLive)">
+      <button class="btn-login" onclick="verifyPin(startLive)">Unlock Live View</button>
+    </div>
+
+    <div id="dashboard-view" style="display:none;">
+      <div class="control-bar" style="border-left:4px solid #16a34a;">
+        <div style="flex:1;min-width:260px;">
+          <div style="font-weight:bold;color:#0b1a30;margin-bottom:6px;">Room Listening Audio (Teacher Playback)</div>
+          <audio id="listening-audio" controls preload="metadata" src="Listening Audio.mp3" style="width:100%;"></audio>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-view" onclick="seekAudio(0)">Part 1 (0:00)</button>
+          <button class="btn-view" onclick="seekAudio(480)">Part 2 (8:00)</button>
+          <button class="btn-view" onclick="seekAudio(960)">Part 3 (16:00)</button>
+          <button class="btn-view" onclick="seekAudio(1440)">Part 4 (24:00)</button>
+        </div>
+      </div>
+
+      <div class="control-bar">
+        <div style="font-size:13px;color:#92400e;">
+          <strong>Unban shortcut:</strong> <code>Ctrl/Cmd + Shift + U</code> on student device.
+        </div>
+        <select id="classroom-filter" onchange="renderActive()" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:4px;">
+          <option value="ALL">All Classrooms</option>
+          <option value="Classroom 1 (Teacher Akmaral)">Classroom 1 (Teacher Akmaral)</option>
+          <option value="Classroom 2 (Teacher Asem)">Classroom 2 (Teacher Asem)</option>
+          <option value="Classroom 3 (Teacher Zhamil)">Classroom 3 (Teacher Zhamil)</option>
+          <option value="Classroom 4 (Teacher Kanat)">Classroom 4 (Teacher Kanat)</option>
+        </select>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Candidate Name</th>
+              <th>Classroom</th>
+              <th>Section</th>
+              <th>Variants</th>
+              <th>Online Status</th>
+              <th>Remote Controls</th>
+            </tr>
+          </thead>
+          <tbody id="active-candidates-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="admin-firebase.js"></script>
+  <script>
+    let latestSessions = [];
+
+    function seekAudio(sec) {
+      const el = document.getElementById("listening-audio");
+      el.currentTime = sec;
+      el.play().catch(() => {});
+    }
+
+    function startLive() {
+      attachViolationAlerts();
+      db.collection("active_sessions").onSnapshot(snap => {
+        latestSessions = [];
+        snap.forEach(doc => latestSessions.push({ id: doc.id, ...doc.data() }));
+        renderActive();
+      });
+    }
+
+    function renderActive() {
+      const filter = document.getElementById("classroom-filter").value;
+      const now = Date.now();
+      const rows = latestSessions.filter(s => filter === "ALL" || s.classroom === filter);
+      document.getElementById("active-badge").innerText = rows.length;
+
+      const tbody = document.getElementById("active-candidates-body");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">No active candidates in this view.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(s => {
+        const isOnline = s.lastSeen && (now - s.lastSeen) < 40000;
+        const statusHtml = s.section === "Blocked"
+          ? `<span style="color:#b91c1c;font-weight:bold;">⛔ Blocked</span>`
+          : isOnline
+            ? `<span style="color:#15803d;font-weight:bold;"><span class="live-dot"></span>Online</span>`
+            : `<span style="color:#64748b;">Idle / Reconnecting</span>`;
+        const safeName = String(s.fullName || "Candidate").replace(/'/g, "\\'");
+
+        return `
+          <tr>
+            <td style="font-weight:bold;">${s.fullName || "Anonymous"}</td>
+            <td>${s.classroom || "—"}</td>
+            <td>${s.section || "Splash"}</td>
+            <td>${s.readingVariant || "R1"} / ${s.writingVariant || "W1"}</td>
+            <td>${statusHtml}</td>
+            <td>
+              <div class="action-cell">
+                <button class="btn-reload" onclick="sendCmd('${s.id}','reload','${safeName}')">🔄 Reload</button>
+                <button class="btn-delete" onclick="sendCmd('${s.id}','block','${safeName}')">⛔ Block</button>
+                <button onclick="removeDoc('${s.id}')" style="background:#e2e8f0;border:none;padding:6px 8px;border-radius:4px;cursor:pointer;">✕</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function sendCmd(id, cmd, name) {
+      if (!confirm(`Send "${cmd}" to ${name}?`)) return;
+      await db.collection("active_sessions").doc(id).update({ command: cmd });
+    }
+
+    async function removeDoc(id) {
+      await db.collection("active_sessions").doc(id).delete().catch(() => {});
+    }
+
+    initAdminAuth(startLive);
+  </script>
+</body>
+</html>
