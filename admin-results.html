@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IELTS Admin — Results</title>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <link rel="stylesheet" href="admin-common.css">
+</head>
+<body>
+  <header>
+    <div class="header-title">IELTS Examiner — Results</div>
+    <nav class="nav-links">
+      <a class="nav-link" href="admin.html">Controls</a>
+      <a class="nav-link" href="admin-live.html">Live &amp; Audio</a>
+      <a class="nav-link active" href="admin-results.html">Results</a>
+    </nav>
+    <div>Submissions: <span class="badge-count" id="count-badge">0</span></div>
+  </header>
+
+  <main>
+    <div id="auth-gate">
+      <h3>Teacher Verification</h3>
+      <input type="password" id="admin-pin" class="pin-input" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') verifyPin(startResults)">
+      <button class="btn-login" onclick="verifyPin(startResults)">Unlock Results</button>
+    </div>
+
+    <div id="dashboard-view" style="display:none;">
+      <div class="control-bar">
+        <strong>Completed Submissions</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-export" onclick="exportCSV()">📥 Export CSV</button>
+          <button class="btn-view" onclick="loadResults()">🔄 Refresh</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Candidate</th>
+              <th>Classroom</th>
+              <th>Listening</th>
+              <th>Reading</th>
+              <th>W1 / W2</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="candidates-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="admin-firebase.js"></script>
+  <script>
+    let allDocs = [];
+
+    function startResults() {
+      attachViolationAlerts();
+      loadResults();
+    }
+
+    async function loadResults() {
+      const snap = await db.collection("mock_results").get();
+      allDocs = [];
+      snap.forEach(d => allDocs.push({ id: d.id, ...d.data() }));
+      allDocs.sort((a, b) => (b.submittedAt?.seconds || 0) - (a.submittedAt?.seconds || 0));
+      document.getElementById("count-badge").innerText = allDocs.length;
+
+      document.getElementById("candidates-body").innerHTML = allDocs.map((item, i) => {
+        const lBand = getListeningBand(item.listeningScore);
+        const rBand = getReadingBand(item.readingScore);
+        return `
+          <tr>
+            <td style="font-weight:bold;">${item.fullName || "Anonymous"}</td>
+            <td>${item.classroom || "—"}</td>
+            <td>${lBand !== null ? lBand.toFixed(1) : "-"} (${item.listeningScore ?? 0}/40)</td>
+            <td>${rBand !== null ? rBand.toFixed(1) : "-"} (${item.readingScore ?? 0}/40)</td>
+            <td>${item.writing?.task1Words || 0}w / ${item.writing?.task2Words || 0}w</td>
+            <td><button class="btn-delete" onclick="delDoc(${i})">Delete</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function delDoc(i) {
+      const item = allDocs[i];
+      if (!item || !confirm(`Delete ${item.fullName}?`)) return;
+      await db.collection("mock_results").doc(item.id).delete();
+      loadResults();
+    }
+
+    function exportCSV() {
+      const headers = ["Candidate Name", "Classroom", "Listening", "Reading", "Writing", "Speaking", "Overall Band"];
+      const rows = allDocs.map((item, i) => {
+        const rowNum = i + 2;
+        const lBand = getListeningBand(item.listeningScore);
+        const rBand = getReadingBand(item.readingScore);
+        return [
+          `"${String(item.fullName || "").replace(/"/g, '""')}"`,
+          `"${String(item.classroom || "").replace(/"/g, '""')}"`,
+          lBand !== null ? lBand.toFixed(1) : "",
+          rBand !== null ? rBand.toFixed(1) : "",
+          "", "",
+          `"=IF(COUNT(C${rowNum}:F${rowNum})=4,ROUND(AVERAGE(C${rowNum}:F${rowNum})*2,0)/2,"")"`
+        ].join(",");
+      });
+      const blob = new Blob(["\uFEFF" + [headers.join(","), ...rows].join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `IELTS_Results_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    initAdminAuth(startResults);
+  </script>
+</body>
+</html>
