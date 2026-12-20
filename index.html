@@ -53,7 +53,7 @@
     .q-row { margin-bottom: 10px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px; }
     .q-row select { padding: 4px 8px; border: 1px solid #94a3b8; border-radius: 4px; font-size: 14px; min-width: 110px; }
 
-    /* In-Page Section Confirm Modal (avoids native confirm() exiting fullscreen on macOS) */
+    /* In-Page Section Confirm Modal */
     #section-confirm-modal {
       display: none;
       position: fixed;
@@ -204,7 +204,7 @@
     </div>
   </header>
 
-  <!-- SCREEN 1: Candidate Registration & Variant Selection -->
+  <!-- SCREEN 1: Candidate Registration & Classroom/Variant Selection -->
   <section class="screen active" id="screen-login">
     <div class="modal-container">
       <div class="card">
@@ -213,11 +213,21 @@
           <div class="hs-brand-subtitle">EDUCATIONAL CENTER</div>
         </div>
         <h1>Candidate Registration</h1>
-        <p>Enter your full legal name and select your assigned test variants.</p>
+        <p>Enter your full legal name, select your classroom, and choose your assigned test variants.</p>
 
         <div class="input-group">
           <label>Full Name</label>
           <input type="text" id="candidate-name" placeholder="e.g. John Doe" autocomplete="off" autofocus>
+        </div>
+
+        <div class="input-group">
+          <label>Choose Your Classroom</label>
+          <select id="classroom-select">
+            <option value="Classroom 1 (Teacher Akmaral)" data-room="room_1">Classroom 1 (Teacher Akmaral)</option>
+            <option value="Classroom 2 (Teacher Asem)" data-room="room_2">Classroom 2 (Teacher Asem)</option>
+            <option value="Classroom 3 (Teacher Zhamil)" data-room="room_3">Classroom 3 (Teacher Zhamil)</option>
+            <option value="Classroom 4 (Teacher Kanat)" data-room="room_4">Classroom 4 (Teacher Kanat)</option>
+          </select>
         </div>
 
         <div class="input-group">
@@ -403,36 +413,12 @@
       }
     });
 
-    let hasStartedExam = false;
-    let lastProcessedLaunchId = 0;
-
-    db.collection("exam_meta").doc("section_control").onSnapshot(doc => {
-      if (!doc.exists || !hasStartedExam) return;
-      const data = doc.data();
-      const target = data.activeSection;
-      const launchId = data.launchId || 0;
-
-      if (launchId <= lastProcessedLaunchId) return;
-      lastProcessedLaunchId = launchId;
-
-      if (target === "listening" && currentSection === "") {
-        startListening();
-      } else if (target === "reading" && (currentSection === "" || currentSection === "listening")) {
-        if (currentSection === "listening") {
-          clearInterval(timerInterval);
-          saveListeningState();
-        }
-        startReading();
-      } else if (target === "writing" && (currentSection === "" || currentSection === "listening" || currentSection === "reading")) {
-        clearInterval(timerInterval);
-        if (currentSection === "listening") saveListeningState();
-        if (currentSection === "reading") saveReadingState();
-        startWriting();
-      }
-    });
-
     // 2. Exam State Variables
-    let candidate = { fullName: "" };
+    let candidate = {
+      fullName: "",
+      classroom: "Classroom 1 (Teacher Akmaral)",
+      roomId: "room_1"
+    };
     let assignedWriting = null;
     let assignedReading = null;
     let examData = {
@@ -442,6 +428,11 @@
     };
     const SESSION_CANDIDATE_KEY = "hs_ielts_session_candidate";
     const SESSION_DOC_ID_KEY = "hs_ielts_session_doc_id";
+    let hasStartedExam = false;
+    let lastProcessedLaunchId = 0;
+    let activeRoomId = "room_1";
+    let roomControlUnsubscribe = null;
+
     let currentWritingTask = 1;
     let currentListeningPart = 1;
     let currentReadingPart = 1;
@@ -454,6 +445,47 @@
     let heartbeatInterval = null;
     window.isTransitioningSection = false;
     window.sectionLaunchGraceUntil = 0;
+
+    function attachRoomSectionListener(roomId) {
+      activeRoomId = roomId || "room_1";
+      if (roomControlUnsubscribe) roomControlUnsubscribe();
+      lastProcessedLaunchId = 0;
+
+      roomControlUnsubscribe = db.collection("exam_meta")
+        .doc(`section_control_${activeRoomId}`)
+        .onSnapshot(doc => {
+          if (!doc.exists || !hasStartedExam) return;
+          const data = doc.data();
+          const target = data.activeSection;
+          const launchId = data.launchId || 0;
+
+          if (launchId <= lastProcessedLaunchId) return;
+          lastProcessedLaunchId = launchId;
+
+          if (target === "listening" && currentSection !== "listening") {
+            clearInterval(timerInterval);
+            if (currentSection === "reading") saveReadingState();
+            startListening();
+          } else if (target === "reading" && currentSection !== "reading") {
+            clearInterval(timerInterval);
+            if (currentSection === "listening") saveListeningState();
+            startReading();
+          } else if (target === "writing" && currentSection !== "writing") {
+            clearInterval(timerInterval);
+            if (currentSection === "listening") saveListeningState();
+            if (currentSection === "reading") saveReadingState();
+            startWriting();
+          } else if (target === "waiting") {
+            clearInterval(timerInterval);
+            window.isTransitioningSection = true;
+            if (currentSection === "listening") saveListeningState();
+            if (currentSection === "reading") saveReadingState();
+            currentSection = "";
+            document.getElementById("header-timer-wrap").style.display = "none";
+            showScreen("screen-listening-splash");
+          }
+        });
+    }
 
     function isAppleTouchDevice() {
       const ua = navigator.userAgent || "";
@@ -517,6 +549,8 @@
           const isBanned = parseInt(localStorage.getItem("hs_ielts_ban_until") || "0", 10) > Date.now();
           db.collection("active_sessions").doc(activeSessionId).set({
             fullName: candidate.fullName || "Anonymous",
+            classroom: candidate.classroom || "Classroom 1 (Teacher Akmaral)",
+            roomId: candidate.roomId || "room_1",
             readingVariant: assignedReading ? assignedReading.variantId : "R1",
             writingVariant: assignedWriting ? assignedWriting.variantId : "W1",
             lastSeen: Date.now(),
@@ -526,7 +560,7 @@
       }, 15000);
     }
 
-    // 3. Candidate Login & Student Variant Selection
+    // 3. Candidate Login & Classroom/Variant Selection
     async function handleLogin() {
       const name = document.getElementById("candidate-name").value.trim();
       if (!name) {
@@ -543,7 +577,13 @@
         return;
       }
 
+      const roomSelect = document.getElementById("classroom-select");
+      const classroom = roomSelect.value;
+      const roomId = roomSelect.selectedOptions[0]?.dataset.room || "room_1";
+
       candidate.fullName = name;
+      candidate.classroom = classroom;
+      candidate.roomId = roomId;
 
       const rIdx = Number(document.getElementById("reading-variant-select").value);
       const wIdx = Number(document.getElementById("writing-variant-select").value);
@@ -556,19 +596,24 @@
       hasStartedExam = true;
       sessionStorage.setItem(SESSION_CANDIDATE_KEY, JSON.stringify({
         fullName: name,
+        classroom: classroom,
+        roomId: roomId,
         rIdx: rIdx,
         wIdx: wIdx,
         started: true
       }));
-      document.getElementById("header-user").innerText = `Candidate: ${name}`;
+      document.getElementById("header-user").innerText = `Candidate: ${name} (${classroom})`;
       showScreen("screen-listening-splash");
+      attachRoomSectionListener(roomId);
 
       try {
         const sessionRef = await db.collection("active_sessions").add({
           fullName: name,
+          classroom: classroom,
+          roomId: roomId,
           readingVariant: assignedReading ? assignedReading.variantId : "R1",
           writingVariant: assignedWriting ? assignedWriting.variantId : "W1",
-          section: "Listening",
+          section: "Splash",
           startedAt: firebase.firestore.FieldValue.serverTimestamp(),
           lastSeen: Date.now(),
           command: "none"
@@ -591,13 +636,16 @@
           const saved = JSON.parse(raw);
           if (saved && saved.started && saved.fullName) {
             candidate.fullName = saved.fullName;
+            candidate.classroom = saved.classroom || "Classroom 1 (Teacher Akmaral)";
+            candidate.roomId = saved.roomId || "room_1";
             if (typeof EXAM_DATA !== "undefined") {
               assignedReading = EXAM_DATA.readingVariants[saved.rIdx] || EXAM_DATA.readingVariants[0];
               assignedWriting = EXAM_DATA.writingVariants[saved.wIdx] || EXAM_DATA.writingVariants[0];
             }
             hasStartedExam = true;
-            document.getElementById("header-user").innerText = `Candidate: ${candidate.fullName}`;
+            document.getElementById("header-user").innerText = `Candidate: ${candidate.fullName} (${candidate.classroom})`;
             showScreen("screen-listening-splash");
+            attachRoomSectionListener(candidate.roomId);
           }
         }
 
@@ -607,6 +655,8 @@
           const isBanned = parseInt(localStorage.getItem("hs_ielts_ban_until") || "0", 10) > Date.now();
           ref.set({
             fullName: candidate.fullName || "Anonymous",
+            classroom: candidate.classroom || "Classroom 1 (Teacher Akmaral)",
+            roomId: candidate.roomId || "room_1",
             readingVariant: assignedReading ? assignedReading.variantId : "R1",
             writingVariant: assignedWriting ? assignedWriting.variantId : "W1",
             lastSeen: Date.now(),
@@ -903,6 +953,7 @@
 
       const submissionData = {
         fullName: candidate.fullName,
+        classroom: candidate.classroom || "Classroom 1 (Teacher Akmaral)",
         examMode: "Official Mock",
         submittedAt: firebase.firestore.FieldValue.serverTimestamp(),
         listeningAnswers: examData.listening,
@@ -922,7 +973,6 @@
 
       try {
         await db.collection("mock_results").add(submissionData);
-        console.log("Successfully saved to Firebase!");
       } catch (err) {
         console.error("Firebase save failed:", err);
         const cleanName = candidate.fullName.replace(/[^a-zA-Z0-9А-Яа-яЁё_-]/g, "_");
@@ -969,6 +1019,7 @@
       try {
         await db.collection("reviews").add({
           fullName: candidate.fullName || "Anonymous Candidate",
+          classroom: candidate.classroom || "Classroom 1 (Teacher Akmaral)",
           rating: selectedRating,
           comment: comment,
           readingVariant: assignedReading ? assignedReading.variantId : "Unknown",
@@ -1121,12 +1172,8 @@
       };
 
       try {
-        if (typeof firebase !== 'undefined') {
-          if (firebase.firestore) {
-            firebase.firestore().collection('violations').add(alertData);
-          } else if (firebase.database) {
-            firebase.database().ref('violations').push(alertData);
-          }
+        if (typeof firebase !== 'undefined' && firebase.firestore) {
+          firebase.firestore().collection('violations').add(alertData);
         }
       } catch (err) {
         console.error('Ошибка отправки тревоги:', err);
@@ -1213,4 +1260,3 @@
   </script>
 </body>
 </html>
-```[cite: 3, 4, 5, 6, 16]
