@@ -713,6 +713,11 @@
       [1, 2, 3, 4].forEach(n => document.getElementById(`tab-l${n}`).classList.toggle("active", n === partNum));
 
       const partObj = EXAM_DATA.listening.parts[partNum - 1];
+      if (!partObj) {
+        document.getElementById("listening-workspace-pane").innerHTML =
+          `<p style="color:#dc2626;font-weight:bold;">Failed to load Listening part ${partNum}.</p>`;
+        return;
+      }
       document.getElementById("listening-workspace-pane").innerHTML = `<h3 style="margin-bottom:12px;">${partObj.title}</h3>${partObj.html}`;
       document.getElementById("listening-footer-right").innerText = `Part ${partNum} Active (40 Questions total)`;
       restoreListeningState();
@@ -720,7 +725,7 @@
 
     function startListening() {
       window.isTransitioningSection = false;
-      window.sectionLaunchGraceUntil = Date.now() + 2500;
+      window.sectionLaunchGraceUntil = Date.now() + 3500;
       requestFullscreenImmediate();
       if (window.setProctorExamActive) window.setProctorExamActive(true);
       currentSection = "listening";
@@ -764,6 +769,11 @@
       [1, 2, 3].forEach(n => document.getElementById(`tab-r${n}`).classList.toggle("active", n === partNum));
 
       const partObj = assignedReading.passages[partNum - 1];
+      if (!partObj) {
+        document.getElementById("reading-passage-pane").innerHTML =
+          `<p style="color:#dc2626;font-weight:bold;">Failed to load Reading passage ${partNum}.</p>`;
+        return;
+      }
       document.getElementById("reading-passage-pane").innerHTML = `<div style="line-height:1.65; text-align:justify;">${partObj.passageHtml}</div>`;
       document.getElementById("reading-questions-pane").innerHTML = partObj.questionsHtml;
       document.getElementById("reading-footer-right").innerText = `Passage ${partNum} Active (40 Questions total)`;
@@ -772,7 +782,7 @@
 
     function startReading() {
       window.isTransitioningSection = false;
-      window.sectionLaunchGraceUntil = Date.now() + 2500;
+      window.sectionLaunchGraceUntil = Date.now() + 3500;
       requestFullscreenImmediate();
       if (window.setProctorExamActive) window.setProctorExamActive(true);
       saveListeningState();
@@ -819,7 +829,7 @@
 
     function startWriting() {
       window.isTransitioningSection = false;
-      window.sectionLaunchGraceUntil = Date.now() + 2500;
+      window.sectionLaunchGraceUntil = Date.now() + 3500;
       requestFullscreenImmediate();
       if (window.setProctorExamActive) window.setProctorExamActive(true);
       currentSection = "writing";
@@ -1048,7 +1058,6 @@
   (function () {
     const STORAGE_WARN_KEY = 'hs_ielts_warn_count';
     const STORAGE_BAN_KEY = 'hs_ielts_ban_until';
-
     localStorage.removeItem(STORAGE_BAN_KEY);
 
     let examActive = false;
@@ -1175,7 +1184,6 @@
     document.addEventListener('visibilitychange', function () {
       if (examActive && !window.isTransitioningSection && Date.now() >= (window.sectionLaunchGraceUntil || 0) && document.hidden) {
         triggerViolation('Переключил вкладку или свернул окно');
-        showWarningScreen(warningCount);
       }
     });
 
