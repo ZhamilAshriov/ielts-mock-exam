@@ -1046,15 +1046,16 @@
   <!-- 10. Anti-Cheat & Fullscreen Proctoring Script -->
   <script>
   (function () {
-    const MAX_WARNINGS = 3;
-    const BAN_DURATION_MS = 24 * 60 * 60 * 1000;
-    const STORAGE_BAN_KEY = 'hs_ielts_ban_until';
     const STORAGE_WARN_KEY = 'hs_ielts_warn_count';
+    const STORAGE_BAN_KEY = 'hs_ielts_ban_until';
+
+    localStorage.removeItem(STORAGE_BAN_KEY);
 
     let examActive = false;
     window.setProctorExamActive = function (val) {
       examActive = Boolean(val);
     };
+
     let studentName = (function () {
       try {
         const s = JSON.parse(sessionStorage.getItem('hs_ielts_session_candidate') || 'null');
@@ -1063,7 +1064,8 @@
         return 'Неизвестный кандидат';
       }
     })();
-    let warningCount = parseInt(localStorage.getItem(STORAGE_WARN_KEY) || '0', 10);
+
+    let warningCount = parseInt(localStorage.getItem(STORAGE_WARN_KEY) || '0', 10) || 0;
 
     const isAppleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1072,70 +1074,6 @@
     warningOverlay.id = 'fullscreen-warning';
     warningOverlay.style.cssText = 'display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh; background: rgba(185, 28, 28, 0.99); color: #ffffff; z-index: 2147483647; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; font-family: sans-serif; box-sizing: border-box;';
     document.body.appendChild(warningOverlay);
-
-    function showBanScreen() {
-      showWarningScreen(warningCount);
-    }
-
-      warningOverlay.innerHTML = `
-        <div id="ban-secret-tap" style="font-size: 56px; margin-bottom: 12px; cursor: pointer; user-select: none;">⛔</div>
-        <h1 style="font-size: 32px; margin-bottom: 12px; color: #fff;">ДОСТУП К ЭКЗАМЕНУ ЗАБЛОКИРОВАН НА 24 ЧАСА</h1>
-        <p style="font-size: 18px; max-width: 600px; margin-bottom: 16px; color: #fff; line-height: 1.5;">
-          Вы нарушили правила проведения экзамена 3 раза. Попытка аннулирована, проктор получил уведомление о блокировке.
-        </p>
-        <div style="background: rgba(0,0,0,0.3); padding: 12px 24px; border-radius: 8px; font-size: 16px;">
-          Повторный доступ откроется: <strong>${unlockDate}</strong>
-        </div>
-      `;
-      warningOverlay.style.setProperty('display', 'flex', 'important');
-
-      let taps = 0;
-      const tapEl = document.getElementById('ban-secret-tap');
-      if (tapEl) {
-        tapEl.addEventListener('click', function () {
-          taps++;
-          if (taps >= 5) {
-            localStorage.removeItem(STORAGE_BAN_KEY);
-            localStorage.removeItem(STORAGE_WARN_KEY);
-            window.location.reload();
-          }
-        });
-      }
-    }
-
-    function showWarningScreen(currentCount) {
-      warningOverlay.innerHTML = `
-        <h1 style="font-size: 32px; margin-bottom: 12px; color: #fff;">ВНИМАНИЕ! ЗАФИКСИРОВАНО НАРУШЕНИЙ: ${currentCount}</h1>
-        <p style="font-size: 18px; max-width: 580px; margin-bottom: 24px; color: #fff; line-height: 1.5;">
-          Выход из полноэкранного режима или переключение окон зафиксированы и отправлены проктору.<br>
-          Вернитесь в полноэкранный режим, чтобы продолжить экзамен.
-        </p>
-        <button id="return-fullscreen-btn" type="button" style="background: #ffffff !important; color: #b91c1c !important; border: none !important; padding: 14px 28px; font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer;">
-          Вернуться в полноэкранный режим
-        </button>
-      `;
-      warningOverlay.style.setProperty('display', 'flex', 'important');
-
-      document.getElementById('return-fullscreen-btn').addEventListener('click', function () {
-        warningOverlay.style.display = 'none';
-        enterFullscreen();
-      });
-    }
-
-    function checkExistingBan() {
-      const banUntil = parseInt(localStorage.getItem(STORAGE_BAN_KEY) || '0', 10);
-      if (banUntil > Date.now()) {
-        showBanScreen(banUntil);
-        return true;
-      } else if (banUntil > 0) {
-        localStorage.removeItem(STORAGE_BAN_KEY);
-        localStorage.removeItem(STORAGE_WARN_KEY);
-        warningCount = 0;
-      }
-      return false;
-    }
-
-    localStorage.removeItem(STORAGE_BAN_KEY);
 
     function enterFullscreen() {
       if (isAppleTouch) return;
@@ -1149,6 +1087,25 @@
       return !!(document.fullscreenElement || document.webkitFullscreenElement);
     }
 
+    function showWarningScreen(currentCount) {
+      warningOverlay.innerHTML = `
+        <h1 style="font-size: 32px; margin-bottom: 12px; color: #fff;">ВНИМАНИЕ! НАРУШЕНИЙ ЗАФИКСИРОВАНО: ${currentCount}</h1>
+        <p style="font-size: 18px; max-width: 580px; margin-bottom: 24px; color: #fff; line-height: 1.5;">
+          Сворачивание окна, переключение вкладок или выход из полного экрана зафиксированы и отправлены проктору.<br>
+          Нажмите кнопку ниже, чтобы вернуться к экзамену.
+        </p>
+        <button id="return-fullscreen-btn" type="button" style="background: #ffffff !important; color: #b91c1c !important; border: none !important; padding: 14px 28px; font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer;">
+          Вернуться в полноэкранный режим
+        </button>
+      `;
+      warningOverlay.style.setProperty('display', 'flex', 'important');
+
+      document.getElementById('return-fullscreen-btn').addEventListener('click', function () {
+        warningOverlay.style.display = 'none';
+        enterFullscreen();
+      });
+    }
+
     function sendViolationAlert(reason) {
       const alertData = {
         student: studentName,
@@ -1159,7 +1116,7 @@
 
       try {
         if (typeof firebase !== 'undefined' && firebase.firestore) {
-          firebase.firestore().collection('violations').add(alertData);
+          firebase.firestore().collection('violations').add(alertData).catch(() => {});
         }
       } catch (err) {
         console.error('Ошибка отправки тревоги:', err);
@@ -1186,12 +1143,12 @@
       const text = (btn.innerText || btn.value || '').toLowerCase();
 
       if (text.includes('proceed') || text.includes('start') || text.includes('начать')) {
-        localStorage.removeItem(STORAGE_BAN_KEY);
         const nameInput = document.getElementById('candidate-name') || document.querySelector('input[type="text"]');
         if (nameInput && nameInput.value.trim()) {
           studentName = nameInput.value.trim();
         }
         window.isTransitioningSection = false;
+        window.sectionLaunchGraceUntil = Date.now() + 3500;
         examActive = true;
         enterFullscreen();
       }
@@ -1218,15 +1175,17 @@
     document.addEventListener('visibilitychange', function () {
       if (examActive && !window.isTransitioningSection && Date.now() >= (window.sectionLaunchGraceUntil || 0) && document.hidden) {
         triggerViolation('Переключил вкладку или свернул окно');
+        showWarningScreen(warningCount);
       }
     });
 
     document.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyU') {
-        localStorage.removeItem('hs_ielts_ban_until');
-        localStorage.removeItem('hs_ielts_warn_count');
-        alert('Local ban and warnings cleared.');
-        window.location.reload();
+        localStorage.removeItem(STORAGE_BAN_KEY);
+        localStorage.removeItem(STORAGE_WARN_KEY);
+        warningCount = 0;
+        warningOverlay.style.display = 'none';
+        alert('Warnings cleared.');
       }
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyR') {
         e.preventDefault();
