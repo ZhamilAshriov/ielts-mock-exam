@@ -13,6 +13,7 @@
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    html, body { overscroll-behavior: none; overscroll-behavior-x: none; }
     body { background-color: #f1f5f9; color: #0f172a; height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
     /* Top Shell */
@@ -539,12 +540,10 @@
             timestamp: Date.now()
           }).catch(() => {});
         }
-
       });
 
       heartbeatInterval = setInterval(() => {
         if (activeSessionId) {
-          const isBanned = parseInt(localStorage.getItem("hs_ielts_ban_until") || "0", 10) > Date.now();
           db.collection("active_sessions").doc(activeSessionId).set({
             fullName: candidate.fullName || "Anonymous",
             classroom: candidate.classroom || "Classroom 1 (Teacher Akmaral)",
@@ -552,7 +551,7 @@
             readingVariant: assignedReading ? assignedReading.variantId : "R1",
             writingVariant: assignedWriting ? assignedWriting.variantId : "W1",
             lastSeen: Date.now(),
-            section: isBanned ? "Blocked" : (currentSection || "Splash")
+            section: currentSection || "Splash"
           }, { merge: true }).catch(() => {});
         }
       }, 15000);
@@ -567,6 +566,7 @@
       }
 
       window.isTransitioningSection = false;
+      window.sectionLaunchGraceUntil = Date.now() + 3500;
       requestFullscreenImmediate();
 
       const statusDoc = await db.collection("exam_meta").doc("portal_status").get();
@@ -707,17 +707,16 @@
     }
 
     function switchListeningPart(partNum) {
-      if (typeof EXAM_DATA === "undefined" || !EXAM_DATA.listening) return;
+      if (typeof EXAM_DATA === "undefined" || !EXAM_DATA.listening || !EXAM_DATA.listening.parts?.[partNum - 1]) {
+        document.getElementById("listening-workspace-pane").innerHTML =
+          `<p style="color:#dc2626;font-weight:bold;">Failed to load exam-data.js. Refresh the page or notify your proctor.</p>`;
+        return;
+      }
       saveListeningState();
       currentListeningPart = partNum;
       [1, 2, 3, 4].forEach(n => document.getElementById(`tab-l${n}`).classList.toggle("active", n === partNum));
 
       const partObj = EXAM_DATA.listening.parts[partNum - 1];
-      if (!partObj) {
-        document.getElementById("listening-workspace-pane").innerHTML =
-          `<p style="color:#dc2626;font-weight:bold;">Failed to load Listening part ${partNum}.</p>`;
-        return;
-      }
       document.getElementById("listening-workspace-pane").innerHTML = `<h3 style="margin-bottom:12px;">${partObj.title}</h3>${partObj.html}`;
       document.getElementById("listening-footer-right").innerText = `Part ${partNum} Active (40 Questions total)`;
       restoreListeningState();
@@ -763,17 +762,16 @@
     }
 
     function switchReadingPart(partNum) {
-      if (!assignedReading) return;
+      if (!assignedReading || !assignedReading.passages?.[partNum - 1]) {
+        document.getElementById("reading-passage-pane").innerHTML =
+          `<p style="color:#dc2626;font-weight:bold;">Failed to load Reading passage ${partNum}.</p>`;
+        return;
+      }
       saveReadingState();
       currentReadingPart = partNum;
       [1, 2, 3].forEach(n => document.getElementById(`tab-r${n}`).classList.toggle("active", n === partNum));
 
       const partObj = assignedReading.passages[partNum - 1];
-      if (!partObj) {
-        document.getElementById("reading-passage-pane").innerHTML =
-          `<p style="color:#dc2626;font-weight:bold;">Failed to load Reading passage ${partNum}.</p>`;
-        return;
-      }
       document.getElementById("reading-passage-pane").innerHTML = `<div style="line-height:1.65; text-align:justify;">${partObj.passageHtml}</div>`;
       document.getElementById("reading-questions-pane").innerHTML = partObj.questionsHtml;
       document.getElementById("reading-footer-right").innerText = `Passage ${partNum} Active (40 Questions total)`;
