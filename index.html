@@ -1207,7 +1207,7 @@
       if (!examActive || window.isTransitioningSection || Date.now() < (window.sectionLaunchGraceUntil || 0) || isAppleTouch) return;
       if (!isFullscreen()) {
         triggerViolation('Вышел из полноэкранного режима (Esc/F11)');
-      } else if (warningCount < MAX_WARNINGS) {
+      } else {
         warningOverlay.style.display = 'none';
       }
     }
