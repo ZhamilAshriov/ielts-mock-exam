@@ -531,17 +531,15 @@
               window.location.href = window.location.pathname + window.location.search;
             });
         } else if (data.command === "block") {
-          clearInterval(heartbeatInterval);
-          window.isTransitioningSection = true;
-          const banUntil = Date.now() + (24 * 60 * 60 * 1000);
-          localStorage.setItem("hs_ielts_ban_until", String(banUntil));
-          localStorage.setItem("hs_ielts_warn_count", "3");
-          sessionRef.update({ command: "none", section: "Blocked", lastSeen: Date.now() })
-            .catch(() => {})
-            .finally(() => {
-              window.location.reload();
-            });
+          sessionRef.update({ command: "none", lastSeen: Date.now() }).catch(() => {});
+          db.collection("violations").add({
+            student: candidate.fullName || "Неизвестный кандидат",
+            reason: "Отметка нарушения от проктора (без блокировки)",
+            time: new Date().toLocaleTimeString("ru-RU"),
+            timestamp: Date.now()
+          }).catch(() => {});
         }
+
       });
 
       heartbeatInterval = setInterval(() => {
@@ -652,7 +650,7 @@
         if (savedDocId) {
           activeSessionId = savedDocId;
           const ref = db.collection("active_sessions").doc(savedDocId);
-          const isBanned = parseInt(localStorage.getItem("hs_ielts_ban_until") || "0", 10) > Date.now();
+          localStorage.removeItem("hs_ielts_ban_until");
           ref.set({
             fullName: candidate.fullName || "Anonymous",
             classroom: candidate.classroom || "Classroom 1 (Teacher Akmaral)",
@@ -660,7 +658,7 @@
             readingVariant: assignedReading ? assignedReading.variantId : "R1",
             writingVariant: assignedWriting ? assignedWriting.variantId : "W1",
             lastSeen: Date.now(),
-            section: isBanned ? "Blocked" : (currentSection || "Splash")
+            section: currentSection || "Splash"
           }, { merge: true }).catch(() => {});
           attachActiveSessionListeners(ref);
         }
@@ -1075,21 +1073,9 @@
     warningOverlay.style.cssText = 'display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh; background: rgba(185, 28, 28, 0.99); color: #ffffff; z-index: 2147483647; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; font-family: sans-serif; box-sizing: border-box;';
     document.body.appendChild(warningOverlay);
 
-    function markSessionBlockedInFirestore() {
-      const docId = sessionStorage.getItem('hs_ielts_session_doc_id');
-      if (!docId || typeof firebase === 'undefined' || !firebase.firestore) return;
-      firebase.firestore().collection('active_sessions').doc(docId).set({
-        section: 'Blocked',
-        lastSeen: Date.now()
-      }, { merge: true }).catch(() => {});
+    function showBanScreen() {
+      showWarningScreen(warningCount);
     }
-
-    function showBanScreen(banUntilTimestamp) {
-      examActive = false;
-      markSessionBlockedInFirestore();
-      const unlockDate = new Date(banUntilTimestamp).toLocaleString('ru-RU', {
-        day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
-      });
 
       warningOverlay.innerHTML = `
         <div id="ban-secret-tap" style="font-size: 56px; margin-bottom: 12px; cursor: pointer; user-select: none;">⛔</div>
@@ -1119,10 +1105,10 @@
 
     function showWarningScreen(currentCount) {
       warningOverlay.innerHTML = `
-        <h1 style="font-size: 32px; margin-bottom: 12px; color: #fff;">ВНИМАНИЕ! ПРЕДУПРЕЖДЕНИЕ ${currentCount} ИЗ ${MAX_WARNINGS}</h1>
+        <h1 style="font-size: 32px; margin-bottom: 12px; color: #fff;">ВНИМАНИЕ! ЗАФИКСИРОВАНО НАРУШЕНИЙ: ${currentCount}</h1>
         <p style="font-size: 18px; max-width: 580px; margin-bottom: 24px; color: #fff; line-height: 1.5;">
-          Выход из полноэкранного режима или переключение окон запрещены. Уведомление отправлено проктору.<br>
-          <strong>При 3-м нарушении экзамен будет заблокирован на 1 день!</strong>
+          Выход из полноэкранного режима или переключение окон зафиксированы и отправлены проктору.<br>
+          Вернитесь в полноэкранный режим, чтобы продолжить экзамен.
         </p>
         <button id="return-fullscreen-btn" type="button" style="background: #ffffff !important; color: #b91c1c !important; border: none !important; padding: 14px 28px; font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer;">
           Вернуться в полноэкранный режим
@@ -1149,7 +1135,7 @@
       return false;
     }
 
-    if (checkExistingBan()) return;
+    localStorage.removeItem(STORAGE_BAN_KEY);
 
     function enterFullscreen() {
       if (isAppleTouch) return;
@@ -1190,15 +1176,8 @@
       warningCount += 1;
       localStorage.setItem(STORAGE_WARN_KEY, String(warningCount));
 
-      if (warningCount >= MAX_WARNINGS) {
-        const banUntil = Date.now() + BAN_DURATION_MS;
-        localStorage.setItem(STORAGE_BAN_KEY, String(banUntil));
-        sendViolationAlert(`⛔ ЗАБЛОКИРОВАН НА 24 ЧАСА (3/3 нарушений): ${reason}`);
-        showBanScreen(banUntil);
-      } else {
-        sendViolationAlert(`Предупреждение ${warningCount}/${MAX_WARNINGS}: ${reason}`);
-        showWarningScreen(warningCount);
-      }
+      sendViolationAlert(`Нарушение #${warningCount}: ${reason}`);
+      showWarningScreen(warningCount);
     }
 
     document.addEventListener('click', function (e) {
@@ -1207,7 +1186,7 @@
       const text = (btn.innerText || btn.value || '').toLowerCase();
 
       if (text.includes('proceed') || text.includes('start') || text.includes('начать')) {
-        if (checkExistingBan()) return;
+        localStorage.removeItem(STORAGE_BAN_KEY);
         const nameInput = document.getElementById('candidate-name') || document.querySelector('input[type="text"]');
         if (nameInput && nameInput.value.trim()) {
           studentName = nameInput.value.trim();
