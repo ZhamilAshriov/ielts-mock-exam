@@ -1445,6 +1445,24 @@
         window.location.reload();
       }
     });
+          if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyR') {
+        e.preventDefault();
+        examActive = false;
+        window.isTransitioningSection = true;
+        window.location.reload();
+      }
+    });
+
+    // Блокировка меню правой кнопки мыши (чтобы не вызывали переводчик в браузере)
+    document.addEventListener('contextmenu', function (e) {
+      if (examActive) {
+        e.preventDefault();
+      }
+    });
+  })();
+  </script>
+</body>
+
   })();
   </script>
 </body>
