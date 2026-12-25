@@ -515,17 +515,60 @@
 
     (function bindHeadphoneAudioLock() {
       const audio = document.getElementById("headphone-listening-audio");
+      const statusEl = document.getElementById("headphone-audio-status");
       if (!audio) return;
+
+      let resumeTimer = null;
+
+      function scheduleResume() {
+        if (resumeTimer) clearTimeout(resumeTimer);
+        resumeTimer = setTimeout(() => {
+          if (!headphoneAudioLockedPlay || currentSection !== "listening" || audio.ended) return;
+          if (audio.readyState < 3) {
+            if (statusEl) statusEl.innerText = "Headphone Listening Audio: Buffering...";
+            scheduleResume();
+            return;
+          }
+          audio.play().catch(() => {});
+        }, 500);
+      }
+
       audio.addEventListener("pause", () => {
         if (headphoneAudioLockedPlay && currentSection === "listening" && !audio.ended) {
-          audio.play().catch(() => {});
+          scheduleResume();
         }
       });
+
+      audio.addEventListener("waiting", () => {
+        if (headphoneAudioLockedPlay && currentSection === "listening" && statusEl) {
+          statusEl.innerText = "Headphone Listening Audio: Buffering...";
+        }
+      });
+
+      audio.addEventListener("playing", () => {
+        if (resumeTimer) {
+          clearTimeout(resumeTimer);
+          resumeTimer = null;
+        }
+        if (headphoneAudioLockedPlay && currentSection === "listening" && statusEl) {
+          statusEl.innerText = "Headphone Listening Audio: Playing automatically (pause/seek locked)";
+        }
+      });
+
+      audio.addEventListener("error", () => {
+        if (resumeTimer) clearTimeout(resumeTimer);
+        if (statusEl) statusEl.innerText = "Headphone Listening Audio: Audio file error";
+      });
+
       audio.addEventListener("seeking", () => {
         if (headphoneAudioLockedPlay && currentSection === "listening") {
-          audio.currentTime = audio.dataset.lockedTime ? Number(audio.dataset.lockedTime) : audio.currentTime;
+          const locked = audio.dataset.lockedTime ? Number(audio.dataset.lockedTime) : 0;
+          if (Math.abs(audio.currentTime - locked) > 0.5) {
+            audio.currentTime = locked;
+          }
         }
       });
+
       audio.addEventListener("timeupdate", () => {
         if (headphoneAudioLockedPlay && !audio.seeking) {
           audio.dataset.lockedTime = String(audio.currentTime);
