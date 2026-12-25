@@ -42,9 +42,52 @@
     /* Exam Workspaces */
     .exam-split { display: flex; flex: 1; padding: 12px; gap: 12px; overflow: hidden; }
     .pane { flex: 1; background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .reading-right-col { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: hidden; }
+    .reading-notes-box { background: #fff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 10px 12px; }
+    .reading-notes-box label { display: block; font-size: 12px; font-weight: bold; color: #0b1a30; margin-bottom: 6px; }
+    .reading-notes-area { width: 100%; height: 84px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px 10px; font-size: 13px; line-height: 1.45; resize: vertical; outline: none; }
     textarea.exam-text { width: 100%; height: 100%; border: 1px solid #cbd5e1; border-radius: 4px; padding: 14px; font-size: 15px; line-height: 1.6; resize: none; outline: none; }
     .task-tab { padding: 8px 16px; border: 1px solid #cbd5e1; background: #e2e8f0; cursor: pointer; font-weight: bold; font-size: 13px; }
     .task-tab.active { background: #0b1a30; color: #fff; border-color: #0b1a30; }
+
+    /* Listening Audio Status Banner (No Controls) */
+    .audio-lock-banner {
+      display: none;
+      margin: 10px 12px 0 12px;
+      padding: 8px 14px;
+      border-radius: 4px;
+      background: #0b1a30;
+      color: #fff;
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-left: 4px solid #16a34a;
+    }
+    .audio-unlock-btn {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Reading Highlighter Styles */
+    .hl-toolbar { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+    .hl-btn { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #cbd5e1; cursor: pointer; transition: transform 0.1s ease, border-color 0.1s ease; }
+    .hl-btn:hover { transform: scale(1.08); }
+    .hl-btn.active { border-color: #0b1a30; box-shadow: 0 0 0 2px rgba(11, 26, 48, 0.25); }
+    .hl-yellow { background: #fef08a; }
+    .hl-green { background: #bbf7d0; }
+    .hl-pink { background: #fbcfe8; }
+    .hl-clear-btn { padding: 4px 10px; font-size: 12px; font-weight: bold; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 4px; cursor: pointer; }
+    .hl-clear-btn:hover { background: #e2e8f0; }
+    mark.hl-mark-yellow { background: #fef08a; color: inherit; padding: 0 1px; border-radius: 2px; cursor: pointer; }
+    mark.hl-mark-green  { background: #bbf7d0; color: inherit; padding: 0 1px; border-radius: 2px; cursor: pointer; }
+    mark.hl-mark-pink   { background: #fbcfe8; color: inherit; padding: 0 1px; border-radius: 2px; cursor: pointer; }
 
     /* Question Inputs & Layout */
     .inline-q { padding: 4px 8px; border: 1px solid #94a3b8; border-radius: 4px; width: 155px; font-size: 14px; }
@@ -78,24 +121,8 @@
     .confirm-box h3 { font-size: 19px; color: #0b1a30; margin-bottom: 10px; }
     .confirm-box p { font-size: 14px; color: #475569; margin-bottom: 20px; line-height: 1.5; }
     .confirm-actions { display: flex; gap: 10px; justify-content: center; }
-    .btn-confirm-cancel {
-      padding: 10px 18px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
-      border-radius: 4px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .btn-confirm-ok {
-      padding: 10px 18px;
-      border: none;
-      background: #D32F2F;
-      color: #fff;
-      border-radius: 4px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+    .btn-confirm-cancel { padding: 10px 18px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 4px; font-weight: bold; cursor: pointer; }
+    .btn-confirm-ok { padding: 10px 18px; border: none; background: #D32F2F; color: #fff; border-radius: 4px; font-weight: bold; cursor: pointer; }
 
     /* Footer */
     footer { background: #fff; border-top: 1px solid #cbd5e1; padding: 8px 24px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
@@ -107,65 +134,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=swap" rel="stylesheet">
 
   <style>
-    :root {
-      --hs-red: #D32F2F;
-      --hs-red-dark: #B71C1C;
-    }
-
-    .hs-brand-header {
-      text-align: center;
-      margin-bottom: 20px;
-      padding-bottom: 16px;
-      border-bottom: 2px solid #F1F1F1;
-      user-select: none;
-    }
-    .hs-brand-title {
-      font-family: 'Oswald', sans-serif;
-      font-size: 38px;
-      font-weight: 700;
-      color: var(--hs-red);
-      letter-spacing: 1px;
-      line-height: 1.05;
-      text-transform: uppercase;
-      margin: 0;
-    }
-    .hs-brand-subtitle {
-      font-family: 'Oswald', sans-serif;
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--hs-red);
-      letter-spacing: 1.5px;
-      line-height: 1.2;
-      text-transform: uppercase;
-      margin-top: 4px;
-    }
-
-    .btn-card, .btn-action, #return-fullscreen-btn {
-      background-color: var(--hs-red) !important;
-      color: #ffffff !important;
-      border: none !important;
-      transition: background-color 0.2s ease;
-    }
-    .btn-card:hover, .btn-action:hover, #return-fullscreen-btn:hover {
-      background-color: var(--hs-red-dark) !important;
-    }
-
-    .task-tab.active {
-      background-color: var(--hs-red) !important;
-      border-color: var(--hs-red) !important;
-      color: #ffffff !important;
-    }
-
-    .input-group input:focus, .input-group select:focus, textarea.exam-text:focus {
-      outline: none !important;
-      border-color: var(--hs-red) !important;
-      box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.15) !important;
-    }
+    :root { --hs-red: #D32F2F; --hs-red-dark: #B71C1C; }
+    .hs-brand-header { text-align: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid #F1F1F1; user-select: none; }
+    .hs-brand-title { font-family: 'Oswald', sans-serif; font-size: 38px; font-weight: 700; color: var(--hs-red); letter-spacing: 1px; line-height: 1.05; text-transform: uppercase; margin: 0; }
+    .hs-brand-subtitle { font-family: 'Oswald', sans-serif; font-size: 16px; font-weight: 600; color: var(--hs-red); letter-spacing: 1.5px; line-height: 1.2; text-transform: uppercase; margin-top: 4px; }
+    .btn-card, .btn-action, #return-fullscreen-btn { background-color: var(--hs-red) !important; color: #ffffff !important; border: none !important; transition: background-color 0.2s ease; }
+    .btn-card:hover, .btn-action:hover, #return-fullscreen-btn:hover { background-color: var(--hs-red-dark) !important; }
+    .task-tab.active { background-color: var(--hs-red) !important; border-color: var(--hs-red) !important; color: #ffffff !important; }
+    .input-group input:focus, .input-group select:focus, textarea.exam-text:focus, .reading-notes-area:focus { outline: none !important; border-color: var(--hs-red) !important; box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.15) !important; }
   </style>
 </head>
 <body>
 
-  <!-- Portal Closed Lock Screen (Controlled via admin.html) -->
+  <!-- Hidden locked audio element for Headphone Rooms (Akmaral & Zhamil) -->
+  <audio id="headphone-listening-audio" src="Listening Audio.mp3" preload="auto" playsinline style="display:none;"></audio>
+
+  <!-- Portal Closed Lock Screen -->
   <div id="portal-closed-overlay" style="display: none; position: fixed; inset: 0; background: #0b1a30; color: #ffffff; z-index: 999999; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;">
     <div style="background: #ffffff; color: #0f172a; border-radius: 8px; padding: 40px 32px; max-width: 460px; width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.3);">
       <div class="hs-brand-header" style="margin-bottom: 16px; padding-bottom: 12px;">
@@ -205,7 +189,7 @@
     </div>
   </header>
 
-  <!-- SCREEN 1: Candidate Registration & Classroom/Variant Selection -->
+  <!-- SCREEN 1: Candidate Registration -->
   <section class="screen active" id="screen-login">
     <div class="modal-container">
       <div class="card">
@@ -218,7 +202,7 @@
 
         <div class="input-group">
           <label>Full Name</label>
-          <input type="text" id="candidate-name" placeholder="e.g. John Doe" autocomplete="off" autofocus>
+          <input type="text" id="candidate-name" placeholder="e.g. John Doe" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" autofocus>
         </div>
 
         <div class="input-group">
@@ -254,12 +238,12 @@
     </div>
   </section>
 
-  <!-- SCREEN 2: Listening Lobby (Waiting for Proctor) -->
+  <!-- SCREEN 2: Listening Lobby -->
   <section class="screen" id="screen-listening-splash">
     <div class="modal-container">
       <div class="card">
         <h1>Section 1: Listening</h1>
-        <p>The audio will be played through the room sound system. You will have <strong>34 minutes</strong> for Parts 1–4.<br><br><strong>Please wait for your proctor to start Listening.</strong></p>
+        <p id="listening-splash-desc">The audio will be played through the room sound system. You will have <strong>34 minutes</strong> for Parts 1–4.<br><br><strong>Please wait for your proctor to start Listening.</strong></p>
         <div style="font-size: 13px; color: #0284c7; font-weight: bold;">Status: Waiting for proctor confirmation...</div>
       </div>
     </div>
@@ -267,6 +251,10 @@
 
   <!-- SCREEN 3: Listening Workspace -->
   <section class="screen" id="screen-listening-exam">
+    <div class="audio-lock-banner" id="headphone-audio-banner">
+      <span id="headphone-audio-status">Headphone Listening Audio: Locked auto-playback active (cannot pause or seek)</span>
+      <button type="button" class="audio-unlock-btn" id="unlock-audio-btn" onclick="forcePlayHeadphoneAudio()" style="display:none;">Enable Audio</button>
+    </div>
     <div style="padding: 10px 12px 0 12px; display: flex; gap: 8px; flex-wrap: wrap;">
       <button class="task-tab active" id="tab-l1" onclick="switchListeningPart(1)">Part 1 (Q1–10)</button>
       <button class="task-tab" id="tab-l2" onclick="switchListeningPart(2)">Part 2 (Q11–20)</button>
@@ -279,12 +267,12 @@
       </div>
     </div>
     <footer>
-      <div>Listening Section &nbsp;|&nbsp; Candidates must listen to central room speakers</div>
+      <div id="listening-footer-left">Listening Section &nbsp;|&nbsp; Candidates must listen to central room speakers</div>
       <div id="listening-footer-right">Part 1 Active (40 Questions total)</div>
     </footer>
   </section>
 
-  <!-- SCREEN 4: Reading Lobby (Waiting for Proctor) -->
+  <!-- SCREEN 4: Reading Lobby -->
   <section class="screen" id="screen-reading-splash">
     <div class="modal-container">
       <div class="card">
@@ -297,17 +285,32 @@
 
   <!-- SCREEN 5: Reading Workspace -->
   <section class="screen" id="screen-reading-exam">
-    <div style="padding: 10px 12px 0 12px; display: flex; gap: 8px;">
+    <div style="padding: 10px 12px 0 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
       <button class="task-tab active" id="tab-r1" onclick="switchReadingPart(1)">Passage 1 (Q1–13)</button>
       <button class="task-tab" id="tab-r2" onclick="switchReadingPart(2)">Passage 2 (Q14–26)</button>
       <button class="task-tab" id="tab-r3" onclick="switchReadingPart(3)">Passage 3 (Q27–40)</button>
+
+      <div class="hl-toolbar" title="Select text to highlight; click a highlight to remove it">
+        <span style="font-size: 12px; color: #475569; font-weight: bold;">Highlight:</span>
+        <button type="button" class="hl-btn hl-yellow active" id="hl-btn-yellow" onclick="setHighlighterColor('yellow')" title="Yellow"></button>
+        <button type="button" class="hl-btn hl-green" id="hl-btn-green" onclick="setHighlighterColor('green')" title="Green"></button>
+        <button type="button" class="hl-btn hl-pink" id="hl-btn-pink" onclick="setHighlighterColor('pink')" title="Pink"></button>
+        <button type="button" class="hl-btn" id="hl-btn-off" onclick="setHighlighterColor('off')" title="Off" style="background:#fff; font-size:11px; font-weight:bold; color:#64748b; display:flex; align-items:center; justify-content:center;">✕</button>
+        <button type="button" class="hl-clear-btn" onclick="clearPassageHighlights()">Clear</button>
+      </div>
     </div>
     <div class="exam-split">
       <div class="pane" id="reading-passage-pane">
         <p style="color: #475569;">Loading Reading passage...</p>
       </div>
-      <div class="pane" id="reading-questions-pane">
-        <p style="color: #475569;">Loading Reading questions...</p>
+      <div class="reading-right-col">
+        <div class="pane" id="reading-questions-pane">
+          <p style="color: #475569;">Loading Reading questions...</p>
+        </div>
+        <div class="reading-notes-box">
+          <label for="reading-notes-area">Notes (current passage)</label>
+          <textarea id="reading-notes-area" class="reading-notes-area" placeholder="Write your notes for this passage..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="saveCurrentReadingNotes()"></textarea>
+        </div>
       </div>
     </div>
     <footer>
@@ -316,7 +319,7 @@
     </footer>
   </section>
 
-  <!-- SCREEN 6: Writing Lobby (Waiting for Proctor) -->
+  <!-- SCREEN 6: Writing Lobby -->
   <section class="screen" id="screen-writing-splash">
     <div class="modal-container">
       <div class="card">
@@ -340,7 +343,7 @@
         <img id="w-prompt-image" src="" alt="Task 1 Chart" style="display: none; max-width: 100%; height: auto; margin-top: 16px; border: 1px solid #cbd5e1; border-radius: 4px;">
       </div>
       <div class="pane">
-        <textarea class="exam-text" id="writing-area" placeholder="Type your response here..." oninput="handleWordCount()"></textarea>
+        <textarea class="exam-text" id="writing-area" placeholder="Type your response here..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="handleWordCount()"></textarea>
       </div>
     </div>
     <footer>
@@ -370,7 +373,7 @@
             <span class="review-star" data-val="4" onclick="setRating(4)" style="font-size: 28px; cursor: pointer; color: #f59e0b;">★</span>
             <span class="review-star" data-val="5" onclick="setRating(5)" style="font-size: 28px; cursor: pointer; color: #f59e0b;">★</span>
           </div>
-          <textarea id="review-text" rows="3" placeholder="Share your feedback about the mock exam or platform..." style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 14px; resize: none;"></textarea>
+          <textarea id="review-text" rows="3" placeholder="Share your feedback about the mock exam or platform..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 14px; resize: none;"></textarea>
           <button class="btn-card" id="submit-review-btn" onclick="submitReview()" style="margin-top: 10px;">Submit Review</button>
         </div>
 
@@ -415,6 +418,9 @@
     });
 
     // 2. Exam State Variables
+    const SECTION_ORDER = ["listening", "reading", "writing"];
+    const HEADPHONE_ROOMS = new Set(["room_1", "room_3"]); // Akmaral & Zhamil
+
     let candidate = {
       fullName: "",
       classroom: "Classroom 1 (Teacher Akmaral)",
@@ -425,7 +431,8 @@
     let examData = {
       listening: {},
       reading: {},
-      writing: { task1: "", task2: "" }
+      writing: { task1: "", task2: "" },
+      readingNotes: { 1: "", 2: "", 3: "" }
     };
     const SESSION_CANDIDATE_KEY = "hs_ielts_session_candidate";
     const SESSION_DOC_ID_KEY = "hs_ielts_session_doc_id";
@@ -444,11 +451,101 @@
     const LISTENING_MINUTES = 34;
     let activeSessionId = null;
     let heartbeatInterval = null;
+    let headphoneAudioLockedPlay = false;
     window.isTransitioningSection = false;
     window.sectionLaunchGraceUntil = 0;
 
+    function isHeadphoneRoom(roomId) {
+      return HEADPHONE_ROOMS.has(roomId || candidate.roomId || activeRoomId);
+    }
+
+    function updateAudioModeUI() {
+      const hp = isHeadphoneRoom(activeRoomId);
+      const splashDesc = document.getElementById("listening-splash-desc");
+      const banner = document.getElementById("headphone-audio-banner");
+      const footerLeft = document.getElementById("listening-footer-left");
+
+      if (splashDesc) {
+        splashDesc.innerHTML = hp
+          ? 'Audio will play automatically through your <strong>headphones</strong> as soon as your proctor starts Listening (pause/seek disabled). You will have <strong>34 minutes</strong> for Parts 1–4.<br><br><strong>Please wait for your proctor to start Listening.</strong>'
+          : 'The audio will be played through the room sound system. You will have <strong>34 minutes</strong> for Parts 1–4.<br><br><strong>Please wait for your proctor to start Listening.</strong>';
+      }
+      if (banner) banner.style.display = hp ? "flex" : "none";
+      if (footerLeft) {
+        footerLeft.innerHTML = hp
+          ? "Listening Section &nbsp;|&nbsp; Auto headphone audio active (locked)"
+          : "Listening Section &nbsp;|&nbsp; Candidates must listen to central room speakers";
+      }
+    }
+
+    function startHeadphoneAudioLocked() {
+      if (!isHeadphoneRoom(activeRoomId)) return;
+      const audio = document.getElementById("headphone-listening-audio");
+      const statusEl = document.getElementById("headphone-audio-status");
+      const unlockBtn = document.getElementById("unlock-audio-btn");
+      if (!audio) return;
+
+      headphoneAudioLockedPlay = true;
+      audio.controls = false;
+      audio.loop = false;
+      if (audio.paused && audio.currentTime === 0) {
+        audio.currentTime = 0;
+      }
+      audio.play().then(() => {
+        if (unlockBtn) unlockBtn.style.display = "none";
+        if (statusEl) statusEl.innerText = "Headphone Listening Audio: Playing automatically (pause/seek locked)";
+      }).catch(() => {
+        if (unlockBtn) unlockBtn.style.display = "inline-block";
+        if (statusEl) statusEl.innerText = "Headphone Listening Audio: Click Enable Audio to start playback";
+      });
+    }
+
+    function forcePlayHeadphoneAudio() {
+      startHeadphoneAudioLocked();
+    }
+
+    function stopHeadphoneAudio() {
+      headphoneAudioLockedPlay = false;
+      const audio = document.getElementById("headphone-listening-audio");
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+    }
+
+    (function bindHeadphoneAudioLock() {
+      const audio = document.getElementById("headphone-listening-audio");
+      if (!audio) return;
+      audio.addEventListener("pause", () => {
+        if (headphoneAudioLockedPlay && currentSection === "listening" && !audio.ended) {
+          audio.play().catch(() => {});
+        }
+      });
+      audio.addEventListener("seeking", () => {
+        if (headphoneAudioLockedPlay && currentSection === "listening") {
+          audio.currentTime = audio.dataset.lockedTime ? Number(audio.dataset.lockedTime) : audio.currentTime;
+        }
+      });
+      audio.addEventListener("timeupdate", () => {
+        if (headphoneAudioLockedPlay && !audio.seeking) {
+          audio.dataset.lockedTime = String(audio.currentTime);
+        }
+      });
+    })();
+
+    function disableAutofillOnInputs(container) {
+      if (!container) return;
+      container.querySelectorAll('input[type="text"], textarea').forEach(el => {
+        el.setAttribute("autocomplete", "off");
+        el.setAttribute("autocorrect", "off");
+        el.setAttribute("autocapitalize", "off");
+        el.setAttribute("spellcheck", "false");
+      });
+    }
+
     function attachRoomSectionListener(roomId) {
       activeRoomId = roomId || "room_1";
+      updateAudioModeUI();
       if (roomControlUnsubscribe) roomControlUnsubscribe();
       lastProcessedLaunchId = 0;
 
@@ -478,6 +575,7 @@
             startWriting();
           } else if (target === "waiting") {
             clearInterval(timerInterval);
+            stopHeadphoneAudio();
             window.isTransitioningSection = true;
             if (currentSection === "listening") saveListeningState();
             if (currentSection === "reading") saveReadingState();
@@ -521,6 +619,7 @@
         const data = doc.data();
         if (data.command === "reload") {
           clearInterval(heartbeatInterval);
+          stopHeadphoneAudio();
           window.isTransitioningSection = true;
           localStorage.removeItem("hs_ielts_ban_until");
           localStorage.removeItem("hs_ielts_warn_count");
@@ -557,7 +656,7 @@
       }, 15000);
     }
 
-    // 3. Candidate Login & Classroom/Variant Selection
+    // 3. Candidate Login
     async function handleLogin() {
       const name = document.getElementById("candidate-name").value.trim();
       if (!name) {
@@ -582,6 +681,8 @@
       candidate.fullName = name;
       candidate.classroom = classroom;
       candidate.roomId = roomId;
+      activeRoomId = roomId;
+      updateAudioModeUI();
 
       const rIdx = Number(document.getElementById("reading-variant-select").value);
       const wIdx = Number(document.getElementById("writing-variant-select").value);
@@ -636,6 +737,8 @@
             candidate.fullName = saved.fullName;
             candidate.classroom = saved.classroom || "Classroom 1 (Teacher Akmaral)";
             candidate.roomId = saved.roomId || "room_1";
+            activeRoomId = candidate.roomId;
+            updateAudioModeUI();
             if (typeof EXAM_DATA !== "undefined") {
               assignedReading = EXAM_DATA.readingVariants[saved.rIdx] || EXAM_DATA.readingVariants[0];
               assignedWriting = EXAM_DATA.writingVariants[saved.wIdx] || EXAM_DATA.writingVariants[0];
@@ -665,7 +768,7 @@
       } catch (e) {}
     })();
 
-    // 4. Listening Section Logic (Central Room Audio — No Player)
+    // 4. Listening Section Logic
     function saveListeningState() {
       for (let q = 1; q <= 40; q++) {
         if (q >= 11 && q <= 14) continue;
@@ -717,7 +820,9 @@
       [1, 2, 3, 4].forEach(n => document.getElementById(`tab-l${n}`).classList.toggle("active", n === partNum));
 
       const partObj = EXAM_DATA.listening.parts[partNum - 1];
-      document.getElementById("listening-workspace-pane").innerHTML = `<h3 style="margin-bottom:12px;">${partObj.title}</h3>${partObj.html}`;
+      const pane = document.getElementById("listening-workspace-pane");
+      pane.innerHTML = `<h3 style="margin-bottom:12px;">${partObj.title}</h3>${partObj.html}`;
+      disableAutofillOnInputs(pane);
       document.getElementById("listening-footer-right").innerText = `Part ${partNum} Active (40 Questions total)`;
       restoreListeningState();
     }
@@ -728,20 +833,99 @@
       requestFullscreenImmediate();
       if (window.setProctorExamActive) window.setProctorExamActive(true);
       currentSection = "listening";
+      updateAudioModeUI();
       document.getElementById("header-stage").innerText = "IELTS — Listening";
       document.getElementById("header-timer-wrap").style.display = "flex";
       showScreen("screen-listening-exam");
       switchListeningPart(1);
+      startHeadphoneAudioLocked();
 
       runTimer(LISTENING_MINUTES * 60, () => {
+        stopHeadphoneAudio();
         window.isTransitioningSection = true;
         saveListeningState();
         showScreen("screen-reading-splash");
       });
     }
 
-    // 5. Reading Section Logic
+    // 5. Reading Section Logic (Highlighter + Notes + No Autofill)
+    let activeHighlightColor = "yellow";
+    const savedHighlightsHtml = { 1: null, 2: null, 3: null };
+
+    function setHighlighterColor(color) {
+      activeHighlightColor = color;
+      ["yellow", "green", "pink", "off"].forEach(c => {
+        const el = document.getElementById(`hl-btn-${c}`);
+        if (el) el.classList.toggle("active", c === color);
+      });
+    }
+
+    function applyHighlightFromSelection() {
+      if (activeHighlightColor === "off" || currentSection !== "reading") return;
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+
+      const range = sel.getRangeAt(0);
+      const passagePane = document.getElementById("reading-passage-pane");
+      if (!passagePane || !passagePane.contains(range.commonAncestorContainer)) return;
+
+      try {
+        const mark = document.createElement("mark");
+        mark.className = `hl-mark-${activeHighlightColor}`;
+        mark.title = "Click to remove highlight";
+        range.surroundContents(mark);
+        sel.removeAllRanges();
+        savedHighlightsHtml[currentReadingPart] = passagePane.innerHTML;
+      } catch (e) {
+        try {
+          document.designMode = "on";
+          const colorMap = { yellow: "#fef08a", green: "#bbf7d0", pink: "#fbcfe8" };
+          document.execCommand("hiliteColor", false, colorMap[activeHighlightColor]);
+          document.designMode = "off";
+          sel.removeAllRanges();
+          savedHighlightsHtml[currentReadingPart] = passagePane.innerHTML;
+        } catch (err) {
+          document.designMode = "off";
+        }
+      }
+    }
+
+    function clearPassageHighlights() {
+      const passagePane = document.getElementById("reading-passage-pane");
+      if (!passagePane) return;
+      passagePane.querySelectorAll("mark[class^='hl-mark-']").forEach(mark => {
+        const parent = mark.parentNode;
+        while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+        parent.removeChild(mark);
+      });
+      passagePane.querySelectorAll("span[style*='background-color']").forEach(span => {
+        const parent = span.parentNode;
+        while (span.firstChild) parent.insertBefore(span.firstChild, span);
+        parent.removeChild(span);
+      });
+      savedHighlightsHtml[currentReadingPart] = passagePane.innerHTML;
+    }
+
+    document.addEventListener("mouseup", applyHighlightFromSelection);
+    document.addEventListener("touchend", () => setTimeout(applyHighlightFromSelection, 100));
+    document.addEventListener("click", function (e) {
+      if (e.target.tagName === "MARK" && e.target.className.startsWith("hl-mark-")) {
+        const mark = e.target;
+        const parent = mark.parentNode;
+        while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+        parent.removeChild(mark);
+        const passagePane = document.getElementById("reading-passage-pane");
+        if (passagePane) savedHighlightsHtml[currentReadingPart] = passagePane.innerHTML;
+      }
+    });
+
+    function saveCurrentReadingNotes() {
+      const notesEl = document.getElementById("reading-notes-area");
+      if (notesEl) examData.readingNotes[currentReadingPart] = notesEl.value;
+    }
+
     function saveReadingState() {
+      saveCurrentReadingNotes();
       for (let q = 1; q <= 40; q++) {
         const selEl = document.getElementById(`rd_q${q}`);
         if (selEl) examData.reading[`q${q}`] = selEl.value;
@@ -751,6 +935,9 @@
     }
 
     function restoreReadingState() {
+      const notesEl = document.getElementById("reading-notes-area");
+      if (notesEl) notesEl.value = examData.readingNotes[currentReadingPart] || "";
+
       for (let q = 1; q <= 40; q++) {
         const val = examData.reading[`q${q}`];
         if (!val) continue;
@@ -767,18 +954,27 @@
           `<p style="color:#dc2626;font-weight:bold;">Failed to load Reading passage ${partNum}.</p>`;
         return;
       }
+
+      const passagePane = document.getElementById("reading-passage-pane");
+      if (currentReadingPart && passagePane && passagePane.innerHTML.trim() && !passagePane.innerHTML.includes("Loading Reading passage")) {
+        savedHighlightsHtml[currentReadingPart] = passagePane.innerHTML;
+      }
+
       saveReadingState();
       currentReadingPart = partNum;
       [1, 2, 3].forEach(n => document.getElementById(`tab-r${n}`).classList.toggle("active", n === partNum));
 
       const partObj = assignedReading.passages[partNum - 1];
-      document.getElementById("reading-passage-pane").innerHTML = `<div style="line-height:1.65; text-align:justify;">${partObj.passageHtml}</div>`;
-      document.getElementById("reading-questions-pane").innerHTML = partObj.questionsHtml;
+      passagePane.innerHTML = savedHighlightsHtml[partNum] || `<div style="line-height:1.65; text-align:justify;">${partObj.passageHtml}</div>`;
+      const qPane = document.getElementById("reading-questions-pane");
+      qPane.innerHTML = partObj.questionsHtml;
+      disableAutofillOnInputs(qPane);
       document.getElementById("reading-footer-right").innerText = `Passage ${partNum} Active (40 Questions total)`;
       restoreReadingState();
     }
 
     function startReading() {
+      stopHeadphoneAudio();
       window.isTransitioningSection = false;
       window.sectionLaunchGraceUntil = Date.now() + 3500;
       requestFullscreenImmediate();
@@ -826,6 +1022,7 @@
     }
 
     function startWriting() {
+      stopHeadphoneAudio();
       window.isTransitioningSection = false;
       window.sectionLaunchGraceUntil = Date.now() + 3500;
       requestFullscreenImmediate();
@@ -893,13 +1090,15 @@
         return;
       }
       clearInterval(timerInterval);
+      const idx = SECTION_ORDER.indexOf(currentSection);
       if (currentSection === "listening") {
+        stopHeadphoneAudio();
         saveListeningState();
         showScreen("screen-reading-splash");
       } else if (currentSection === "reading") {
         saveReadingState();
         showScreen("screen-writing-splash");
-      } else if (currentSection === "writing") {
+      } else if (currentSection === "writing" || idx === SECTION_ORDER.length - 1) {
         completeAllExams();
       }
     }
@@ -945,6 +1144,7 @@
     }
 
     async function completeAllExams() {
+      stopHeadphoneAudio();
       window.isTransitioningSection = true;
       clearInterval(timerInterval);
       saveListeningState();
@@ -966,6 +1166,7 @@
         listeningScore: scores.lisScore,
         readingVariant: assignedReading ? assignedReading.variantId : "Unknown",
         readingAnswers: examData.reading,
+        readingNotes: examData.readingNotes,
         readingScore: scores.rdScore,
         writing: {
           variant: assignedWriting ? assignedWriting.variantId : "Unknown",
@@ -1044,6 +1245,7 @@
     }
 
     function leaveApp() {
+      stopHeadphoneAudio();
       window.isTransitioningSection = true;
       sessionStorage.removeItem(SESSION_CANDIDATE_KEY);
       sessionStorage.removeItem(SESSION_DOC_ID_KEY);
