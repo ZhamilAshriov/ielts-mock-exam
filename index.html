@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="google" content="notranslate">
   <title>IELTS Computer-Delivered Examination</title>
   <link rel="icon" type="image/png" href="icon2.png">
   <link rel="apple-touch-icon" href="icon2.png">
@@ -245,6 +246,7 @@
         <h1>Section 1: Listening</h1>
         <p id="listening-splash-desc">The audio will be played through the room sound system. You will have <strong>34 minutes</strong> for Parts 1–4.<br><br><strong>Please wait for your proctor to start Listening.</strong></p>
         <div style="font-size: 13px; color: #0284c7; font-weight: bold;">Status: Waiting for proctor confirmation...</div>
+        <button type="button" class="btn-card" style="background: #475569 !important; margin-top: 16px;" onclick="exitExamToLogin()">Leave Exam</button>
       </div>
     </div>
   </section>
@@ -438,6 +440,7 @@
     const SESSION_DOC_ID_KEY = "hs_ielts_session_doc_id";
     let hasStartedExam = false;
     let lastProcessedLaunchId = 0;
+    let lastProcessedTarget = "";
     let activeRoomId = "room_1";
     let roomControlUnsubscribe = null;
 
@@ -586,11 +589,26 @@
       });
     }
 
+    function ensureReadingVariantLoaded() {
+      if (!assignedReading && typeof EXAM_DATA !== "undefined" && Array.isArray(EXAM_DATA.readingVariants)) {
+        const idx = Number(document.getElementById("reading-variant-select")?.value || 0);
+        assignedReading = EXAM_DATA.readingVariants[idx] || EXAM_DATA.readingVariants[0];
+      }
+    }
+
+    function ensureWritingVariantLoaded() {
+      if (!assignedWriting && typeof EXAM_DATA !== "undefined" && Array.isArray(EXAM_DATA.writingVariants)) {
+        const idx = Number(document.getElementById("writing-variant-select")?.value || 0);
+        assignedWriting = EXAM_DATA.writingVariants[idx] || EXAM_DATA.writingVariants[0];
+      }
+    }
+
     function attachRoomSectionListener(roomId) {
       activeRoomId = roomId || "room_1";
       updateAudioModeUI();
       if (roomControlUnsubscribe) roomControlUnsubscribe();
       lastProcessedLaunchId = 0;
+      lastProcessedTarget = "";
 
       roomControlUnsubscribe = db.collection("exam_meta")
         .doc(`section_control_${activeRoomId}`)
@@ -598,10 +616,17 @@
           if (!doc.exists || !hasStartedExam) return;
           const data = doc.data();
           const target = data.activeSection;
-          const launchId = data.launchId || 0;
+          const launchId = Number(data.launchId || 0);
 
-          if (launchId <= lastProcessedLaunchId) return;
-          lastProcessedLaunchId = launchId;
+          const isNewLaunch = launchId > lastProcessedLaunchId;
+          const isLobbyPendingReading = target === "reading" && currentSection === "reading_lobby";
+          const isLobbyPendingWriting = target === "writing" && currentSection === "writing_lobby";
+          const isTargetChanged = target && target !== lastProcessedTarget && currentSection !== target;
+
+          if (!isNewLaunch && !isLobbyPendingReading && !isLobbyPendingWriting && !isTargetChanged) return;
+
+          if (launchId > lastProcessedLaunchId) lastProcessedLaunchId = launchId;
+          lastProcessedTarget = target || "";
 
           if (target === "listening" && currentSection !== "listening") {
             clearInterval(timerInterval);
@@ -887,6 +912,9 @@
         stopHeadphoneAudio();
         window.isTransitioningSection = true;
         saveListeningState();
+        currentSection = "reading_lobby";
+        document.getElementById("header-timer-wrap").style.display = "none";
+        document.getElementById("header-stage").innerText = "IELTS — Reading Lobby";
         showScreen("screen-reading-splash");
       });
     }
@@ -992,6 +1020,7 @@
     }
 
     function switchReadingPart(partNum) {
+      ensureReadingVariantLoaded();
       if (!assignedReading || !assignedReading.passages?.[partNum - 1]) {
         document.getElementById("reading-passage-pane").innerHTML =
           `<p style="color:#dc2626;font-weight:bold;">Failed to load Reading passage ${partNum}.</p>`;
@@ -1018,11 +1047,12 @@
 
     function startReading() {
       stopHeadphoneAudio();
+      ensureReadingVariantLoaded();
       window.isTransitioningSection = false;
       window.sectionLaunchGraceUntil = Date.now() + 3500;
       requestFullscreenImmediate();
       if (window.setProctorExamActive) window.setProctorExamActive(true);
-      saveListeningState();
+      if (currentSection === "listening") saveListeningState();
       currentSection = "reading";
       document.getElementById("header-stage").innerText = "IELTS — Reading";
       document.getElementById("header-timer-wrap").style.display = "flex";
@@ -1032,12 +1062,16 @@
       runTimer(60 * 60, () => {
         window.isTransitioningSection = true;
         saveReadingState();
+        currentSection = "writing_lobby";
+        document.getElementById("header-timer-wrap").style.display = "none";
+        document.getElementById("header-stage").innerText = "IELTS — Writing Lobby";
         showScreen("screen-writing-splash");
       });
     }
 
     // 6. Writing Section Logic
     function renderWritingPrompt(taskNum) {
+      ensureWritingVariantLoaded();
       const titleEl = document.getElementById("w-prompt-title");
       const textEl = document.getElementById("w-prompt-text");
       const imgEl = document.getElementById("w-prompt-image");
@@ -1066,6 +1100,7 @@
 
     function startWriting() {
       stopHeadphoneAudio();
+      ensureWritingVariantLoaded();
       window.isTransitioningSection = false;
       window.sectionLaunchGraceUntil = Date.now() + 3500;
       requestFullscreenImmediate();
@@ -1137,9 +1172,15 @@
       if (currentSection === "listening") {
         stopHeadphoneAudio();
         saveListeningState();
+        currentSection = "reading_lobby";
+        document.getElementById("header-timer-wrap").style.display = "none";
+        document.getElementById("header-stage").innerText = "IELTS — Reading Lobby";
         showScreen("screen-reading-splash");
       } else if (currentSection === "reading") {
         saveReadingState();
+        currentSection = "writing_lobby";
+        document.getElementById("header-timer-wrap").style.display = "none";
+        document.getElementById("header-stage").innerText = "IELTS — Writing Lobby";
         showScreen("screen-writing-splash");
       } else if (currentSection === "writing" || idx === SECTION_ORDER.length - 1) {
         completeAllExams();
@@ -1285,6 +1326,46 @@
         btn.disabled = false;
         btn.innerText = "Submit Review";
       }
+    }
+
+    async function exitExamToLogin() {
+      stopHeadphoneAudio();
+      clearInterval(timerInterval);
+      if (heartbeatInterval) clearInterval(heartbeatInterval);
+      if (roomControlUnsubscribe) {
+        roomControlUnsubscribe();
+        roomControlUnsubscribe = null;
+      }
+
+      window.isTransitioningSection = true;
+      currentSection = "";
+      hasStartedExam = false;
+      if (window.setProctorExamActive) window.setProctorExamActive(false);
+
+      const warnOverlay = document.getElementById("fullscreen-warning");
+      if (warnOverlay) warnOverlay.style.display = "none";
+
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch (e) {}
+
+      if (activeSessionId) {
+        try {
+          await db.collection("active_sessions").doc(activeSessionId).delete();
+        } catch (e) {}
+        activeSessionId = null;
+      }
+
+      sessionStorage.removeItem(SESSION_CANDIDATE_KEY);
+      sessionStorage.removeItem(SESSION_DOC_ID_KEY);
+      document.getElementById("header-timer-wrap").style.display = "none";
+      document.getElementById("header-stage").innerText = "IELTS Mock Examination";
+      document.getElementById("header-user").innerText = "Candidate: Not registered";
+      showScreen("screen-login");
     }
 
     function leaveApp() {
@@ -1456,4 +1537,3 @@
   </script>
 </body>
 </html>
-
