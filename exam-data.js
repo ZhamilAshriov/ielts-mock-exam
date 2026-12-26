@@ -566,8 +566,8 @@ const EXAM_DATA = {
         24: ["electronic"], 25: ["business"], 26: ["government"],
         27: ["true"], 28: ["not given"], 29: ["true"], 30: ["true"], 31: ["false"], 32: ["false"], 33: ["false"], 34: ["true"],
         35: ["two-dimensional"], 36: ["straight line"], 37: ["areal distortion"], 38: ["polar regions"], 39: ["navigation"], 40: ["north america"]
+        }
       }
-    }
-  ]
-};
-```[cite: 11, 12, 13, 14, 15, 16, 17, 18]
+    ]
+  };
+
