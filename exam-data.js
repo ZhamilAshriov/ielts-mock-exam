@@ -5,27 +5,27 @@ const EXAM_DATA = {
   writingVariants: [
     {
       variantId: "Writing Variant 1",
-      task1Text: "The bar graph below shows the stock price of four different technology companies from 2011 to 2016.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+      task1Text: "The charts below show the reasons of students to study a particular in a UK university in the year 1987 and 2007.\n\nSummarize the information by selecting and reporting the main points and make comparisons where relevant.",
       task1Image: "wt1.png",
-      task2Text: "Some people think that all university students should study whatever they like. Others believe that they should only be allowed to study subjects that will be useful in the future, such as those related to science and technology.\n\nDiscuss both these views and give your own opinion."
+      task2Text: "Following exact recipes and using factory-made ingredients is slowly making people lose their natural sense of taste and changing what \"real\" traditional food means. To what extent do you agree or disagree?"
     },
     {
       variantId: "Writing Variant 2",
-      task1Text: "The charts below illustrate which of 3 fast food restaurants were the most preferred amongst teenagers in Vietnam and Indonesia in 2017 and predictions for 2027.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+      task1Text: "The diagram shows the different stages in the production of lead.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.",
       task1Image: "wt2.png",
-      task2Text: "There is an increasing trend around the world of married couples deciding not to have children.\n\nDiscuss the advantages and disadvantages for couples who decide to do this."
+      task2Text: "Many people think home gardening helps us connect with the environment, while others believe it actually teaches us to control nature instead of truly understanding it. Discuss both views and give your own opinion."
     },
     {
       variantId: "Writing Variant 3",
-      task1Text: "The table below shows the expenses of a used bookstore in Scotland for the first and last month of the same year.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+      task1Text: "The graph below shows the amount of tea and coffee imported by four different countries in tonnes.\n\nSummarize the information by selecting and reporting the main points and make comparisons where relevant.",
       task1Image: "wt3.png",
-      task2Text: "Some people think that the teenage years are the happiest time of most people’s lives. Others think that adult life brings more happiness, in spite of greater responsibility.\n\nDiscuss both views and give your own opinion."
+      task2Text: "The way we design and arrange furniture in our homes has a bigger hidden effect on family power, personal freedom, and loneliness than our social rules and traditions do. To what extent do you agree or disagree?"
     },
     {
       variantId: "Writing Variant 4",
-      task1Text: "The diagram below shows the stages in the food production chain of the United States.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+      task1Text: "The bar chart shows the amount of carbon dioxide released into the atmosphere by different income groups in 1990 and 2000. The pie chart shows the percentage of the world's population represented by each income group in 2000.",
       task1Image: "wt4.png",
-      task2Text: "In many professional sports, there is an increase in the number of athletes using banned substances to improve their performance.\n\nWhat are the causes of the phenomenon and what are some of the possible solutions?"
+      task2Text: "Today’s obsession with keeping homes completely clean has made it harder for people to accept mess, natural aging, and living alongside nature. Why is this happening, and do the mental downsides outweigh the health benefits?"
     }
   ],
 
@@ -38,126 +38,193 @@ const EXAM_DATA = {
         part: 1,
         title: "Part 1: Questions 1–10",
         html: `
-          <p style="margin-bottom: 14px; color: #475569;">Complete the notes below. Write <strong>ONE WORD AND/OR A NUMBER</strong> for each answer.</p>
-          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:18px; line-height:2.2; font-size:15px;">
-            <h4 style="margin-bottom:8px; color:#0b1a30;">Flanders Conference Hotel</h4>
-            <div><em>Example:</em> Customer Services Manager: <strong>Angela</strong></div>
-            <div style="margin-top:6px;"><strong>Date available</strong></div>
-            <div>• weekend beginning February 4th</div>
-            <div style="margin-top:10px;"><strong>Conference facilities</strong></div>
-            <div>• the <strong>1</strong> <input type="text" id="lis_q1" class="inline-q"> room for talks</div>
-            <div>• (projector and <strong>2</strong> <input type="text" id="lis_q2" class="inline-q"> available)</div>
-            <div>• area for coffee and an <strong>3</strong> <input type="text" id="lis_q3" class="inline-q"></div>
-            <div>• free <strong>4</strong> <input type="text" id="lis_q4" class="inline-q"> throughout</div>
-            <div>• a standard buffet lunch costs $ <strong>5</strong> <input type="text" id="lis_q5" class="inline-q"> per head</div>
-            <div style="margin-top:10px;"><strong>Accommodation</strong></div>
-            <div>• Rooms will cost $ <strong>6</strong> <input type="text" id="lis_q6" class="inline-q"> including breakfast.</div>
-            <div style="margin-top:10px;"><strong>Other facilities</strong></div>
-            <div>• The hotel also has a spa and rooftop <strong>7</strong> <input type="text" id="lis_q7" class="inline-q"></div>
-            <div>• There's a free shuttle service to the <strong>8</strong> <input type="text" id="lis_q8" class="inline-q"></div>
-            <div style="margin-top:10px;"><strong>Location</strong></div>
-            <div>• Wilby Street (quite near the <strong>9</strong> <input type="text" id="lis_q9" class="inline-q">)</div>
-            <div>• near to restaurants and many <strong>10</strong> <input type="text" id="lis_q10" class="inline-q"></div>
-          </div>
+          <p style="margin-bottom: 12px; color: #475569;"><strong>Questions 1–7:</strong> Complete the table below. Write <strong>NO MORE THAN THREE WORDS AND/OR A NUMBER</strong> for each answer.</p>
+          <table style="width:100%; border-collapse:collapse; font-size:15px; margin-bottom:20px; background:#f8fafc;">
+            <thead>
+              <tr style="background:#e2e8f0;">
+                <th colspan="2" style="border:1px solid #cbd5e1; padding:10px; text-align:left; color:#0b1a30;">Details of customer purchase</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="border:1px solid #cbd5e1; padding:10px; width:40%;">Lot number</td>
+                <td style="border:1px solid #cbd5e1; padding:10px;"><em>Example:</em> <strong>2374</strong></td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #cbd5e1; padding:10px;">Reserve price</td>
+                <td style="border:1px solid #cbd5e1; padding:10px;">£ <strong>1</strong> <input type="text" id="lis_q1" class="inline-q"></td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #cbd5e1; padding:10px;">Name of artist</td>
+                <td style="border:1px solid #cbd5e1; padding:10px;"><strong>2</strong> <input type="text" id="lis_q2" class="inline-q"></td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #cbd5e1; padding:10px;">Amount paid</td>
+                <td style="border:1px solid #cbd5e1; padding:10px;">£ <strong>3</strong> <input type="text" id="lis_q3" class="inline-q"></td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #cbd5e1; padding:10px;">Description</td>
+                <td style="border:1px solid #cbd5e1; padding:10px;">painting of a <strong>4</strong> <input type="text" id="lis_q4" class="inline-q"> landscape <strong>5</strong> <input type="text" id="lis_q5" class="inline-q"></td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #cbd5e1; padding:10px;">Width of painting without frame</td>
+                <td style="border:1px solid #cbd5e1; padding:10px;"><strong>6</strong> <input type="text" id="lis_q6" class="inline-q"></td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #cbd5e1; padding:10px;">Width of painting with frame</td>
+                <td style="border:1px solid #cbd5e1; padding:10px;">2 metres</td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #cbd5e1; padding:10px;">Height without frame</td>
+                <td style="border:1px solid #cbd5e1; padding:10px;">1 metre</td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #cbd5e1; padding:10px;">Height with frame</td>
+                <td style="border:1px solid #cbd5e1; padding:10px;"><strong>7</strong> <input type="text" id="lis_q7" class="inline-q"></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p style="margin-bottom: 12px; color: #475569;"><strong>Questions 8–10:</strong> Complete the table below. Write <strong>NO MORE THAN THREE WORDS AND/OR A NUMBER</strong> for each answer.</p>
+          <table style="width:100%; border-collapse:collapse; font-size:15px; background:#f8fafc;">
+            <thead>
+              <tr style="background:#e2e8f0;">
+                <th colspan="2" style="border:1px solid #cbd5e1; padding:10px; text-align:left; color:#0b1a30;">Customer details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="border:1px solid #cbd5e1; padding:10px; width:40%;">Name</td>
+                <td style="border:1px solid #cbd5e1; padding:10px;">Mrs. <strong>8</strong> <input type="text" id="lis_q8" class="inline-q"></td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #cbd5e1; padding:10px;">Address</td>
+                <td style="border:1px solid #cbd5e1; padding:10px;">Charlton Manor, Kingston Village<br>Post Code: <strong>9</strong> <input type="text" id="lis_q9" class="inline-q"></td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #cbd5e1; padding:10px;">Requested delivery date</td>
+                <td style="border:1px solid #cbd5e1; padding:10px;">(Day: Tuesday) <strong>10</strong> <input type="text" id="lis_q10" class="inline-q"></td>
+              </tr>
+            </tbody>
+          </table>
         `
       },
       {
         part: 2,
         title: "Part 2: Questions 11–20",
         html: `
-          <p style="margin-bottom:8px; font-weight:bold;">Questions 11–12: Choose TWO letters, A–E. Which TWO activities that volunteers do are mentioned?</p>
-          <div id="lis_q11_12_group" style="line-height:1.9; margin-bottom:14px;">
-            <label style="display:block;"><input type="checkbox" name="lis_multi_11_12" value="A"> A. decorating</label>
-            <label style="display:block;"><input type="checkbox" name="lis_multi_11_12" value="B"> B. cleaning</label>
-            <label style="display:block;"><input type="checkbox" name="lis_multi_11_12" value="C"> C. delivering meals</label>
-            <label style="display:block;"><input type="checkbox" name="lis_multi_11_12" value="D"> D. shopping</label>
-            <label style="display:block;"><input type="checkbox" name="lis_multi_11_12" value="E"> E. childcare</label>
+          <p style="margin-bottom:10px; font-weight:bold;">Questions 11–15: Label the map below. Write the correct letter, A–G, next to questions 11–15.</p>
+          <div style="margin-bottom:14px; text-align:center;">
+            <img src="triton-map.png" alt="Triton Museum of Art Map" style="max-width:100%; height:auto; border:1px solid #cbd5e1; border-radius:4px;">
           </div>
-          <p style="margin-bottom:8px; font-weight:bold;">Questions 13–14: Choose TWO letters, A–E. Which TWO ways that volunteers can benefit from volunteering are mentioned?</p>
-          <div id="lis_q13_14_group" style="line-height:1.9; margin-bottom:16px;">
-            <label style="display:block;"><input type="checkbox" name="lis_multi_13_14" value="A"> A. learning how to be part of a team</label>
-            <label style="display:block;"><input type="checkbox" name="lis_multi_13_14" value="B"> B. having a sense of purpose</label>
-            <label style="display:block;"><input type="checkbox" name="lis_multi_13_14" value="C"> C. realising how lucky they are</label>
-            <label style="display:block;"><input type="checkbox" name="lis_multi_13_14" value="D"> D. improved ability at time management</label>
-            <label style="display:block;"><input type="checkbox" name="lis_multi_13_14" value="E"> E. boosting their employment prospects</label>
+          <div class="q-row"><strong>11.</strong> Cloakroom <select id="lis_q11"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select></div>
+          <div class="q-row"><strong>12.</strong> Permanent Collection Gallery <select id="lis_q12"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select></div>
+          <div class="q-row"><strong>13.</strong> Storage Room <select id="lis_q13"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select></div>
+          <div class="q-row"><strong>14.</strong> Cowell Room <select id="lis_q14"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select></div>
+          <div class="q-row"><strong>15.</strong> Staffroom and Kitchen <select id="lis_q15"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select></div>
+
+          <p style="margin:18px 0 10px; font-weight:bold;">Questions 16–20: Choose the correct letter, A, B or C.</p>
+          <div class="q-block"><p><strong>16.</strong> All museum patrons</p>
+            <label><input type="radio" name="lis_q16" value="A"> A. receive advance information about events.</label>
+            <label><input type="radio" name="lis_q16" value="B"> B. have a discount on entry to the museum.</label>
+            <label><input type="radio" name="lis_q16" value="C"> C. can take one non-paying guest into the museum.</label>
           </div>
-          <p style="margin:14px 0 10px; font-weight:bold;">Questions 15–20: Match A–G to Questions 15–20.</p>
-          <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:12px; border-radius:4px; font-size:13px; margin-bottom:14px; line-height:1.7;">
-            <strong>A.</strong> overcome physical difficulties<br>
-            <strong>B.</strong> rediscover skills not used for a long time<br>
-            <strong>C.</strong> improve their communication skills<br>
-            <strong>D.</strong> solve problems independently<br>
-            <strong>E.</strong> escape isolation<br>
-            <strong>F.</strong> remember past times<br>
-            <strong>G.</strong> start a new hobby
+          <div class="q-block"><p><strong>17.</strong> The Masked Ball</p>
+            <label><input type="radio" name="lis_q17" value="A"> A. is an annual event.</label>
+            <label><input type="radio" name="lis_q17" value="B"> B. will be held on New Year's Day.</label>
+            <label><input type="radio" name="lis_q17" value="C"> C. will be a unique event.</label>
           </div>
-          <div class="q-row"><strong>15.</strong> Habib <select id="lis_q15"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select></div>
-          <div class="q-row"><strong>16.</strong> Consuela <select id="lis_q16"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select></div>
-          <div class="q-row"><strong>17.</strong> Minh <select id="lis_q17"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select></div>
-          <div class="q-row"><strong>18.</strong> Tanya <select id="lis_q18"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select></div>
-          <div class="q-row"><strong>19.</strong> Alexei <select id="lis_q19"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select></div>
-          <div class="q-row"><strong>20.</strong> Juba <select id="lis_q20"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select></div>
+          <div class="q-block"><p><strong>18.</strong> Details of the Masked Ball</p>
+            <label><input type="radio" name="lis_q18" value="A"> A. have yet to be confirmed.</label>
+            <label><input type="radio" name="lis_q18" value="B"> B. have been finalised.</label>
+            <label><input type="radio" name="lis_q18" value="C"> C. may be provided on request.</label>
+          </div>
+          <div class="q-block"><p><strong>19.</strong> Certain events at the Garden Party are</p>
+            <label><input type="radio" name="lis_q19" value="A"> A. more expensive than others.</label>
+            <label><input type="radio" name="lis_q19" value="B"> B. liable to cancellation.</label>
+            <label><input type="radio" name="lis_q19" value="C"> C. almost fully booked.</label>
+          </div>
+          <div class="q-block"><p><strong>20.</strong> The forthcoming artistic events feature</p>
+            <label><input type="radio" name="lis_q20" value="A"> A. newcomers to the art world.</label>
+            <label><input type="radio" name="lis_q20" value="B"> B. established artists.</label>
+            <label><input type="radio" name="lis_q20" value="C"> C. a mixture of new and established artists.</label>
+          </div>
         `
       },
       {
         part: 3,
         title: "Part 3: Questions 21–30",
         html: `
-          <p style="margin-bottom: 14px; color: #475569;">Complete the notes below. Write <strong>ONE WORD AND/OR A NUMBER</strong> for each answer.</p>
-          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:18px; line-height:2.2; font-size:15px; margin-bottom:16px;">
-            <h4 style="margin-bottom:8px; color:#0b1a30;">Background on school marching band</h4>
-            <div>• It consists of around <strong>21</strong> <input type="text" id="lis_q21" class="inline-q"> students.</div>
-            <div>• It is due to play in a <strong>22</strong> <input type="text" id="lis_q22" class="inline-q"> band competition.</div>
-            <div>• It has been invited to play in the town’s <strong>23</strong> <input type="text" id="lis_q23" class="inline-q"></div>
-            <div>• They have listened to a talk by a <strong>24</strong> <input type="text" id="lis_q24" class="inline-q"></div>
-            <div>• Joe will discuss a <strong>25</strong> <input type="text" id="lis_q25" class="inline-q"> with the band.</div>
-            <div>• Joe hopes the band will attend a <strong>26</strong> <input type="text" id="lis_q26" class="inline-q"> next month.</div>
+          <p style="margin-bottom:10px; font-weight:bold;">Questions 21–25: Choose the correct letter, A, B or C.</p>
+          <div class="q-block"><p><strong>21.</strong> 'Outsider art' is created by artists who</p>
+            <label><input type="radio" name="lis_q21" value="A"> A. lack formal art training.</label>
+            <label><input type="radio" name="lis_q21" value="B"> B. have a formal background in art.</label>
+            <label><input type="radio" name="lis_q21" value="C"> C. make a living from their work.</label>
           </div>
-          <p style="margin:14px 0 10px; font-weight:bold;">Questions 27–30: Match A–F to Questions 27–30.</p>
+          <div class="q-block"><p><strong>22.</strong> The art critic believes that</p>
+            <label><input type="radio" name="lis_q22" value="A"> A. the definition of 'art' is very flexible.</label>
+            <label><input type="radio" name="lis_q22" value="B"> B. there is a common perception of what constitutes 'art'.</label>
+            <label><input type="radio" name="lis_q22" value="C"> C. in theory, quality art can be produced by anyone.</label>
+          </div>
+          <div class="q-block"><p><strong>23.</strong> According to the art critic, good art</p>
+            <label><input type="radio" name="lis_q23" value="A"> A. relies more on talent than skill.</label>
+            <label><input type="radio" name="lis_q23" value="B"> B. requires an equal combination of talent and skill.</label>
+            <label><input type="radio" name="lis_q23" value="C"> C. requires significant skill.</label>
+          </div>
+          <div class="q-block"><p><strong>24.</strong> Usually the public</p>
+            <label><input type="radio" name="lis_q24" value="A"> A. is unimpressed by outsider art.</label>
+            <label><input type="radio" name="lis_q24" value="B"> B. has little knowledge of outsider artists.</label>
+            <label><input type="radio" name="lis_q24" value="C"> C. only appreciates large-scale works of art.</label>
+          </div>
+          <div class="q-block"><p><strong>25.</strong> The works of Nek Chand and Ferdinand Cheval</p>
+            <label><input type="radio" name="lis_q25" value="A"> A. impress most due to their size.</label>
+            <label><input type="radio" name="lis_q25" value="B"> B. were created without official consent.</label>
+            <label><input type="radio" name="lis_q25" value="C"> C. were inspired by a romantic idea.</label>
+          </div>
+
+          <p style="margin:18px 0 10px; font-weight:bold;">Questions 26–30: What does Jake say about the following? Write the correct letter, A, B or C, next to questions 26–30.</p>
           <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:12px; border-radius:4px; font-size:13px; margin-bottom:14px; line-height:1.7;">
-            <strong>A.</strong> makes a lot of mistakes in rehearsals<br>
-            <strong>B.</strong> keeps making unhelpful suggestions<br>
-            <strong>C.</strong> has difficulty with rhythm<br>
-            <strong>D.</strong> misses too many rehearsals<br>
-            <strong>E.</strong> has a health problem<br>
-            <strong>F.</strong> doesn't mix with other students
+            <strong>A.</strong> are overrated<br>
+            <strong>B.</strong> lack skill<br>
+            <strong>C.</strong> have popular appeal
           </div>
-          <div class="q-row"><strong>27.</strong> flautist <select id="lis_q27"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select></div>
-          <div class="q-row"><strong>28.</strong> trumpeter <select id="lis_q28"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select></div>
-          <div class="q-row"><strong>29.</strong> trombonist <select id="lis_q29"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select></div>
-          <div class="q-row"><strong>30.</strong> percussionist <select id="lis_q30"><option value="">--</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select></div>
+          <div class="q-row"><strong>26.</strong> modern painters <select id="lis_q26"><option value="">--</option><option>A</option><option>B</option><option>C</option></select></div>
+          <div class="q-row"><strong>27.</strong> outsider artists <select id="lis_q27"><option value="">--</option><option>A</option><option>B</option><option>C</option></select></div>
+          <div class="q-row"><strong>28.</strong> Renaissance artists <select id="lis_q28"><option value="">--</option><option>A</option><option>B</option><option>C</option></select></div>
+          <div class="q-row"><strong>29.</strong> Impressionist artists <select id="lis_q29"><option value="">--</option><option>A</option><option>B</option><option>C</option></select></div>
+          <div class="q-row"><strong>30.</strong> modern sculptors <select id="lis_q30"><option value="">--</option><option>A</option><option>B</option><option>C</option></select></div>
         `
       },
       {
         part: 4,
         title: "Part 4: Questions 31–40",
         html: `
-          <p style="margin-bottom: 14px; color: #475569;">Complete the notes below. Write <strong>ONE WORD AND/OR A NUMBER</strong> for each answer.</p>
+          <p style="margin-bottom: 12px; color: #475569;"><strong>Questions 31–35:</strong> Complete the notes below. Write <strong>NO MORE THAN THREE WORDS</strong> for each answer.</p>
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:18px; line-height:2.2; font-size:15px; margin-bottom:18px;">
+            <h4 style="margin-bottom:8px; color:#0b1a30;">Animal Art</h4>
+            <div>• Despite the rather <strong>31</strong> <input type="text" id="lis_q31" class="inline-q"> animal paintings are nevertheless impressive.</div>
+            <div>• However, <strong>32</strong> <input type="text" id="lis_q32" class="inline-q"> such artworks are considered rather primitive.</div>
+            <div>• Whilst we might expect apes, <strong>33</strong> <input type="text" id="lis_q33" class="inline-q"> to have some artistic talent, other animal species do, too.</div>
+            <div>• Recently, an inter-species exhibition of animal art was held <strong>34</strong> <input type="text" id="lis_q34" class="inline-q"> such a phenomenon.</div>
+            <div>• Animals, though, tend to adopt an abstract rather than a <strong>35</strong> <input type="text" id="lis_q35" class="inline-q"> to art.</div>
+          </div>
+
+          <p style="margin-bottom: 12px; color: #475569;"><strong>Questions 36–40:</strong> Complete the sentences below. Write <strong>NO MORE THAN TWO WORDS</strong> for each answer.</p>
           <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:18px; line-height:2.2; font-size:15px;">
-            <h4 style="margin-bottom:8px; color:#0b1a30;">Concerts in university arts festival</h4>
-            <div>• studied piano and <strong>31</strong> <input type="text" id="lis_q31" class="inline-q"></div>
-            <div>• compositions show a great deal of <strong>32</strong> <input type="text" id="lis_q32" class="inline-q"></div>
-            <div>• her music is very expressive and also <strong>33</strong> <input type="text" id="lis_q33" class="inline-q"></div>
-            <div>• festival will include her <strong>34</strong> <input type="text" id="lis_q34" class="inline-q"> called <em>The Oresteia</em></div>
-            <div>• sounds in <em>The Oresteia</em> as <strong>35</strong> <input type="text" id="lis_q35" class="inline-q"></div>
-            <div>• performed by piano and <strong>36</strong> <input type="text" id="lis_q36" class="inline-q"></div>
-            <div>• celebrates Australia’s cultural <strong>37</strong> <input type="text" id="lis_q37" class="inline-q"></div>
-            <div>• studied <strong>38</strong> <input type="text" id="lis_q38" class="inline-q"> before studying music</div>
-            <div>• composer of music for <strong>39</strong> <input type="text" id="lis_q39" class="inline-q"></div>
-            <div>• music for the 1996 <strong>40</strong> <input type="text" id="lis_q40" class="inline-q"></div>
+            <div><strong>36.</strong> Today, animal artists are no longer such <input type="text" id="lis_q36" class="inline-q"> as they once were.</div>
+            <div><strong>37.</strong> Art equipment and tools need to be species- <input type="text" id="lis_q37" class="inline-q"> in order for animals to be creative.</div>
+            <div><strong>38.</strong> It would seem that Man and animals share <input type="text" id="lis_q38" class="inline-q"> than at first thought.</div>
+            <div><strong>39.</strong> Some animal artworks may, however, be the result of <input type="text" id="lis_q39" class="inline-q">.</div>
+            <div><strong>40.</strong> Sceptics are probably best advised, though, to maintain an <input type="text" id="lis_q40" class="inline-q"> when it comes to animal art.</div>
           </div>
         `
       }
     ],
     answers: {
-      1: ["tesla"], 2: ["microphone"], 3: ["exhibition"], 4: ["wifi", "wi-fi"], 5: ["45", "forty-five", "forty five"],
-      6: ["135"], 7: ["pool"], 8: ["airport"], 9: ["sea"], 10: ["clubs"],
-      11: ["a", "e"], 12: ["a", "e"], 13: ["b", "e"], 14: ["b", "e"],
-      15: ["f"], 16: ["a"], 17: ["e"], 18: ["g"], 19: ["d"], 20: ["c"],
-      21: ["50", "fifty"], 22: ["regional"], 23: ["carnival"], 24: ["drummer"], 25: ["film"], 26: ["parade"],
-      27: ["d"], 28: ["b"], 29: ["e"], 30: ["f"],
-      31: ["violin"], 32: ["energy"], 33: ["complex"], 34: ["opera"], 35: ["disturbing"],
-      36: ["clarinet"], 37: ["diversity"], 38: ["physics"], 39: ["dance"], 40: ["olympics", "the olympics"]
+      1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [],
+      11: [], 12: [], 13: [], 14: [], 15: [], 16: [], 17: [], 18: [], 19: [], 20: [],
+      21: [], 22: [], 23: [], 24: [], 25: [], 26: [], 27: [], 28: [], 29: [], 30: [],
+      31: [], 32: [], 33: [], 34: [], 35: [], 36: [], 37: [], 38: [], 39: [], 40: []
     }
   },
 
@@ -503,3 +570,6 @@ const EXAM_DATA = {
     }
   ]
 };
+```[cite: 11, 12, 13, 14, 15, 16, 17, 18]
+
+Не забудь добавить **`triton-map.png`** в корень репозитория для Listening Part 2[cite: 13, 18].
