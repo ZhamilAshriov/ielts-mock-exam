@@ -23,7 +23,7 @@ const EXAM_DATA = {
     },
     {
       variantId: "Writing Variant 4",
-      task1Text: "The bar chart shows the amount of carbon dioxide released into the atmosphere by different income groups in 1990 and 2000. The pie chart shows the percentage of the world's population represented by each income group in 2000.",
+      task1Text: "The bar chart shows the amount of carbon dioxide released into the atmosphere by different income groups in 1990 and 2000. The pie chart shows the percentage of the world's population represented by each income group in 2000.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.",
       task1Image: "wt4.png",
       task2Text: "Today’s obsession with keeping homes completely clean has made it harder for people to accept mess, natural aging, and living alongside nature. Why is this happening, and do the mental downsides outweigh the health benefits?"
     }
